@@ -1,0 +1,20 @@
+{
+  "id": "/servant-app",
+  "name": "نظام الافتقاد - خدام",
+  "short_name": "نظام الافتقاد - خدام",
+  "description": "نظام إدارة الافتقاد للخدام",
+  "start_url": "/servants.html",
+  "scope": "/servants.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#4f46e5",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "logo-removebg-preview.png",
+      "sizes": "500x500",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

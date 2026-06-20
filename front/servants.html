@@ -1,0 +1,3287 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم الخادم - نظام الافتقاد</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="auth-login.css">
+    <link rel="manifest" href="manifest-servant.json">
+    <meta name="theme-color" content="#4f46e5">
+    <link rel="apple-touch-icon" href="logo-removebg-preview.png">
+
+    <link rel="stylesheet" href="servant-dashboard.css">
+    <style>
+        @keyframes highlightFlash {
+            0% { background-color: rgba(201, 168, 76, 0.4); }
+            100% { background-color: transparent; }
+        }
+        .chat-message-highlight {
+            animation: highlightFlash 1.5s ease-out;
+        }
+        .msg-actions-hover {
+            opacity: 0.5;
+        }
+        .msg-hover-container:hover .msg-actions-hover {
+            opacity: 1;
+        }
+    </style>
+
+    <script>
+    (function() {
+        const savedTheme = localStorage.getItem('servantDashboardTheme');
+        if (savedTheme === 'dark') {
+            document.documentElement.setAttribute('data-bs-theme', 'dark');
+        }
+    })();
+</script>
+
+</head>
+
+<body>
+
+    <div id="pwaInstallBanner" class="pwa-install-banner">
+        <span>✝ يمكنك تثبيت نظام الافتقاد كبرنامج على جهازك لسهولة المتابعة اللحظية!</span>
+        <button class="btn btn-light btn-sm fw-bold px-3 py-1 text-primary" id="btnPwaInstall">تثبيت الآن</button>
+        <button class="btn-close btn-close-white ms-3" aria-label="Close" onclick="document.getElementById('pwaInstallBanner').style.display = 'none'"></button>
+    </div>
+
+    <!-- ================= Authentication Section ================= -->
+    <div id="authSection" data-auth-theme="dark">
+
+        <button type="button" class="auth-theme-toggle" id="authThemeToggle" aria-label="تبديل الوضع"></button>
+        <div class="auth-particle">✝</div>
+        <div class="auth-particle">✦</div>
+        <div class="auth-particle">✝</div>
+        <div class="auth-particle">✦</div>
+        <div class="auth-particle">✝</div>
+        <div class="auth-particle">✦</div>
+
+        <!-- Servant Login Form -->
+        <div id="loginFormCard" class="auth-form-panel fade-in">
+            <div class="auth-glass-card">
+                <div class="auth-card-header">
+                    <div class="church-icon">
+                        <div class="church-icon-ring"></div>
+                        <div class="church-icon-ring"></div>
+                        <img src="logo-removebg-preview.png" alt="شعار الكنيسة" class="church-logo-img">
+                    </div>
+                    <h1 class="app-title">ادارة افتقاد الخدمات</h1>
+                    <p class="app-subtitle">«اذْهَبِ انْظُرْ سَلاَمَةَ إِخْوَتِكَ وَسَلاَمَةَ الْغَنَمِ وَرُدَّ لِي خَبَرًا».<br>(تك 14:37)</p>
+                </div>
+                <div class="auth-divider">
+                    <div class="auth-divider-line"></div>
+                    <span class="auth-divider-text">تسجيل الدخول للخدام</span>
+                    <div class="auth-divider-line"></div>
+                </div>
+                <form class="auth-card-body" onsubmit="event.preventDefault(); login();">
+                    <div class="auth-form-group">
+                        <label class="auth-form-label">اسم المستخدم</label>
+                        <div class="auth-input-wrap">
+                            <input type="text" id="servantUser" class="auth-form-input" placeholder="أدخل اسم المستخدم">
+                            <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        </div>
+                    </div>
+                    <div class="auth-form-group">
+                        <label class="auth-form-label">كلمة المرور</label>
+                        <div class="auth-input-wrap">
+                            <input type="password" id="servantPass" class="auth-form-input has-toggle" placeholder="أدخل كلمة المرور">
+                            <button type="button" class="auth-toggle-pass" onclick="toggleAuthPass('servantPass', this)">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </button>
+                            <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        </div>
+                    </div>
+                    <div class="mt-1-5rem">
+                        <button type="submit" class="btn-auth-primary" id="loginSubmitBtn">دخول</button>
+                    </div>
+                    <div id="loginError" class="auth-alert auth-alert-error d-none"></div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ================= Dashboard Section ================= -->
+    <div class="wrapper d-none" id="dashboardSection">
+        <!-- Sidebar -->
+        <nav id="sidebar">
+            <div class="sidebar-header">
+                <div class="position-relative d-inline-block mb-3">
+                    <img id="profileImage"
+                        src="https://ui-avatars.com/api/?name=خادم&background=4f46e5&color=fff&rounded=true&size=80&length=1"
+                        class="rounded-circle border border-2 border-primary avatar-display-sidebar">
+                    <label for="profileUpload" class="profile-upload-btn" title="إضافة صورة">
+                        <i class="fas fa-camera"></i>
+                    </label>
+                    <button type="button" class="profile-remove-btn" id="removeProfileBtn" onclick="removeProfilePic()" title="إزالة الصورة">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <input type="file" id="profileUpload" accept="image/*" class="d-none"
+                        onchange="changeProfilePic(event)">
+                </div>
+                <h5 class="fw-bold mb-0 servant-name-sidebar" id="displayServantName">الخادم</h5>
+                <small class="osra-name-sidebar" id="displayOsraName">خدمة الافتقاد</small>
+            </div>
+            <ul class="list-unstyled components">
+
+                <li class="active nav-item" onclick="switchTab('myWaznatTab', this)"><a href="#"><i
+                            class="fas fa-users"></i> المخدومين</a></li>
+                <li class="nav-item" onclick="switchTab('addWaznaTab', this)"><a href="#"><i
+                            class="fas fa-user-plus"></i> إضافة مخدوم جديد</a></li>
+                <li class="nav-item" onclick="switchTab('messagesTab', this)"><a href="#"><i
+                            class="fas fa-envelope"></i> الرسائل</a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</a>
+            </div>
+        </nav>
+
+        <!-- Page Content -->
+        <div id="content">
+            <!-- Top Navbar -->
+            <div class="top-navbar fade-in">
+                <div class="d-flex align-items-center gap-2">
+                    <button class="btn btn-light rounded-circle shadow-sm btn-circle-40" id="sidebarToggleBtn" title="إظهار/إخفاء القائمة">
+                        <i class="fas fa-bars text-primary"></i>
+                    </button>
+                    <h5 class="mb-0 fw-bold text-primary">مرحباً بك</h5>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+
+                    <button class="btn btn-light rounded-circle shadow-sm btn-circle-40" id="darkModeBtn">
+                        <i class="fas fa-moon text-dark"></i>
+                    </button>
+                    <div class="dropdown position-relative">
+                        <button class="btn btn-light rounded-circle shadow-sm btn-circle-40" id="notificationsBtn"
+                            data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
+                            onclick="event.stopPropagation(); refreshNotifications();">
+                            <i class="fas fa-bell text-primary"></i>
+                        </button>
+                        <span id="notificationsBadge"
+                            class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none">0</span>
+                        <ul class="dropdown-menu dropdown-menu-end notifications-dropdown shadow-lg" id="notificationsList">
+                            <li>
+                                <div class="dropdown-header d-flex justify-content-between align-items-center fw-bold">
+                                    <span>الإشعارات</span>
+                                    <button class="btn btn-sm btn-link text-success p-0" onclick="markAllNotificationsAsRead(event)" title="تحديد الكل كمقروء">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                </div>
+                            </li>
+                            <li><span class="dropdown-item-text text-muted small px-3">لا توجد إشعارات</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+
+            <div id="contentMain">
+                <!-- Fallback/Offline Mode Warning Banner -->
+                <div id="fallbackWarningBanner" class="alert alert-warning d-none m-4 p-3 border-2" style="border-radius: 12px; background-color: rgba(255, 193, 7, 0.1); border-color: rgba(255, 193, 7, 0.4); color: #ffc107; direction: rtl; text-align: right;">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-exclamation-triangle fa-2x me-3 text-warning"></i>
+                        <div>
+                            <h6 class="fw-bold mb-1">تنبيه هام: اتصال قاعدة البيانات Atlas MongoDB غير نشط!</h6>
+                            <p class="mb-0 small text-light">
+                                النظام يعمل حالياً في وضع الحفظ المؤقت (Offline Mode) لعدم القدرة على الاتصال بقاعدة البيانات. 
+                                أي إضافات أو تعديلات تجريها قد تضيع عند إعادة تشغيل السيرفر. 
+                                برجاء التحقق من إعدادات المتغير <strong>MONGODB_URI</strong> في Vercel وتأكيد تفعيل الوصول لجميع العناوين (IP Whitelist: 0.0.0.0/0) في لوحة MongoDB Atlas.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            <div id="myWaznatTab" class="tab-content active">
+                <div class="card p-4 fade-in">
+                    <h5 class="fw-bold mb-4 text-primary">المخدومين <span id="waznatCountBadge"
+                            class="badge bg-primary ms-2 rounded-pill">0</span></h5>
+                    <div class="row g-3 mb-4 d-none" id="osraFilterContainer">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">تصفية حسب الأسرة:</label>
+                            <select id="servantOsraFilter" class="form-select auth-input" onchange="loadWaznat()">
+                                <option value="">كل الأسر</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle text-center">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>الاسم</th>
+                                    <th>رقم الهاتف</th>
+                                    <th>الأسرة</th>
+                                    <th>الفصل</th>
+                                    <th>السن</th>
+                                    <th>تاريخ الميلاد</th>
+                                    <th>حالة الاتصال</th>
+                                    <th>تاريخ الافتقاد</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="myWaznatTableBody">
+                                <tr>
+                                    <td colspan="10" class="text-muted py-4">لا يوجد مخدومين حالياً.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div id="addWaznaTab" class="tab-content">
+                <div class="card p-4 fade-in">
+                    <h5 class="fw-bold mb-4 text-primary">إضافة مخدوم جديد</h5>
+                    <form class="row g-4" onsubmit="event.preventDefault(); if(!document.getElementById('addWaznaBtn').disabled) saveWazna();">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">الاسم الكامل <span class="text-danger">*</span></label>
+                            <input type="text" id="addWaznaName" class="form-control auth-input py-2"
+                                placeholder="أدخل الاسم الكامل" oninput="validateServantWaznaForm()">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">رقم الهاتف <span class="text-danger">*</span></label>
+                            <input type="text" id="addWaznaPhone" class="form-control auth-input py-2"
+                                placeholder="أدخل رقم الهاتف" dir="ltr" oninput="validateServantWaznaForm()">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">الأسرة <span class="text-danger">*</span></label>
+                            <select id="addWaznaOsra" class="form-select auth-input py-2" onchange="validateServantWaznaForm()">
+                                <option value="">اختر الأسرة</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">تاريخ الميلاد <small class="text-muted">(اختياري)</small></label>
+                            <input type="date" id="addWaznaBirthDate" class="form-control auth-input py-2"
+                                onchange="updateServantWaznaAge()" oninput="validateServantWaznaForm()">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">العمر</label>
+                            <input type="text" id="addWaznaAge" class="form-control auth-input py-2" readonly placeholder="يُحسب تلقائياً">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">العنوان <small class="text-muted">(اختياري)</small></label>
+                            <input type="text" id="addWaznaAddress" class="form-control auth-input py-2" placeholder="العنوان">
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label fw-bold">ملاحظات أخرى <small class="text-muted">(اختياري)</small></label>
+                            <input type="text" id="addWaznaNotes" class="form-control auth-input py-2" placeholder="ملاحظات أخرى">
+                        </div>
+                        <div class="col-12 mt-4 text-center">
+                            <button type="submit" class="btn btn-primary px-5 py-2 fw-bold w-100 shadow-sm" id="addWaznaBtn" disabled>حفظ المخدوم</button>
+                            <div id="addWaznaMsg" class="mt-3 fw-bold d-none"></div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Call Action Modal -->
+            <div class="modal fade" id="callActionModal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content border-0 shadow-lg modal-content-rounded">
+                        <div class="modal-header border-0 pb-0">
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body text-center p-4">
+                            <div class="mb-4">
+                                <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-3 btn-circle-80">
+                                    <i class="fas fa-phone-volume fa-2x"></i>
+                                </div>
+                                <h4 class="fw-bold text-primary">تسجيل نتيجة الاتصال</h4>
+                                <p class="text-muted" id="modalPersonName">للمخدوم: ...</p>
+                                <input type="hidden" id="modalPersonId">
+                            </div>
+
+                            <div class="d-grid gap-3">
+                                <button class="btn btn-success py-3 fw-bold shadow-sm rounded-8"
+                                    onclick="submitCall('رد')" data-bs-dismiss="modal">
+                                    <i class="fas fa-check-circle me-2"></i> تم الرد (يُحتسب افتقاد)
+                                </button>
+                                <button class="btn btn-warning py-3 fw-bold shadow-sm text-dark rounded-8"
+                                    onclick="submitCall('لم يرد')" data-bs-dismiss="modal">
+                                    <i class="fas fa-phone-slash me-2"></i> لم يتم الرد (يُحتسب محاولة)
+                                </button>
+                                <button class="btn btn-danger py-3 fw-bold shadow-sm rounded-8"
+                                    onclick="submitCall('إلغاء')" data-bs-dismiss="modal">
+                                    <i class="fas fa-times-circle me-2"></i> إلغاء الافتقاد (لا يُحتسب)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Edit Wazna Modal -->
+            <div class="modal fade" id="editWaznaModal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content border-0 shadow-lg modal-content-rounded">
+                        <div class="modal-header border-0 pb-0">
+                            <h5 class="fw-bold text-primary mb-0 me-auto"><i class="fas fa-edit me-2"></i> تعديل بيانات المخدوم</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body p-4 text-start">
+                            <form id="editWaznaForm" onsubmit="event.preventDefault(); updateWaznaByServantSubmit();">
+                                <input type="hidden" id="editWaznaId">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold text-secondary">الاسم الكامل <span class="text-danger">*</span></label>
+                                    <input type="text" id="editWaznaName" class="form-control auth-input py-2 text-start" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold text-secondary">رقم الهاتف <span class="text-danger">*</span></label>
+                                    <input type="text" id="editWaznaPhone" class="form-control auth-input py-2 text-start" dir="ltr" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold text-secondary">الأسرة <span class="text-danger">*</span></label>
+                                    <select id="editWaznaOsra" class="form-select auth-input py-2" required>
+                                        <!-- Will be populated dynamically -->
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold text-secondary">تاريخ الميلاد <small class="text-muted">(اختياري)</small></label>
+                                    <input type="date" id="editWaznaBirthDate" class="form-control auth-input py-2" onchange="calculateEditAge()">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold text-secondary">السن</label>
+                                    <input type="text" id="editWaznaAge" class="form-control auth-input py-2 text-start" readonly>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold text-secondary">العنوان</label>
+                                    <input type="text" id="editWaznaAddress" class="form-control auth-input py-2 text-start">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold text-secondary">ملاحظات</label>
+                                    <textarea id="editWaznaNotes" class="form-control auth-input py-2 text-start" rows="2"></textarea>
+                                </div>
+                                <div class="d-grid mt-4">
+                                    <button type="submit" class="btn btn-primary py-2 fw-bold shadow-sm rounded-8">
+                                        <i class="fas fa-save me-2"></i> حفظ التغييرات
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Crop Image Modal -->
+            <div class="modal fade" id="cropImageModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content border-0 shadow-lg animate-scale modal-content-rounded-bg">
+                        <div class="modal-header border-0 pb-0">
+                            <h5 class="fw-bold text-primary">تعديل صورة الحساب</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" onclick="cancelCrop()"></button>
+                        </div>
+                        <div class="modal-body p-4 text-center">
+                            <p class="text-muted small mb-3">قم بسحب الصورة وتكبيرها لتحديد الجزء المطلوب</p>
+                            <div class="position-relative mx-auto mb-3 crop-preview-box">
+                                <canvas id="cropCanvas" width="280" height="280" class="crop-canvas-box"></canvas>
+                            </div>
+                            <div class="mb-3 px-3">
+                                <label class="form-label small fw-bold text-muted d-block text-start">التكبير والتصغير</label>
+                                <input type="range" id="cropZoomRange" class="form-range" min="1" max="3" step="0.01" value="1">
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-primary flex-grow-1 py-2 fw-bold" onclick="performCrop()">قص وحفظ</button>
+                                <button class="btn btn-outline-secondary py-2 fw-bold" data-bs-dismiss="modal" onclick="cancelCrop()">إلغاء</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="messagesTab" class="tab-content">
+                <div class="card p-4 fade-in h-100 d-flex flex-column chat-card-container">
+                    <h5 class="fw-bold mb-4 text-primary"><i class="fas fa-envelope me-2"></i> الرسائل</h5>
+
+                    <div class="row g-3 flex-grow-1">
+                        <div class="col-md-4 border-end">
+                            <h6 class="fw-bold text-primary mb-3"><i class="fas fa-list me-1"></i> قنوات المراسلة</h6>
+                            <div class="list-group chat-channels-list-scroll" id="chatChannelsList">
+                                <!-- Channels populated dynamically -->
+                            </div>
+                        </div>
+                        <div class="col-md-8 d-flex flex-column">
+                            <h6 class="fw-bold text-primary mb-2" id="activeChannelHeader"><i class="fas fa-comments me-1"></i> اختر قناة لبدء المحادثة</h6>
+                            <div id="chatMessages" class="flex-grow-1 bg-light p-3 rounded mb-3 chat-messages-box-scroll">
+                                <div class="text-center text-muted mt-5">اختر قناة من القائمة الجانبية لعرض الرسائل</div>
+                            </div>
+                            <div id="chatReplyBox"
+                                class="bg-white border rounded p-2 mb-2 d-none d-flex justify-content-between align-items-center">
+                                <div><small class="text-primary fw-bold">رد على:</small> <span id="chatReplyText"
+                                        class="text-muted small"></span></div>
+                                <button class="btn btn-sm text-danger" onclick="cancelReply()"><i
+                                        class="fas fa-times"></i></button>
+                            </div>
+                            <form class="input-group" id="chatInputArea" onsubmit="event.preventDefault(); sendMessage();">
+                                <input type="file" id="chatImageInput" accept="image/*" style="display: none;" onchange="handleChatImageUpload(this)">
+                                <button class="btn btn-outline-secondary px-3" onclick="document.getElementById('chatImageInput').click()" type="button"><i class="fas fa-image"></i></button>
+                                <input type="text" id="chatInput" class="form-control auth-input"
+                                    placeholder="اكتب رسالتك هنا...">
+                                <button type="submit" class="btn btn-primary px-4"><i
+                                        class="fas fa-paper-plane"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            </div><!-- end contentMain -->
+
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="auth-login.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        window.addEventListener('error', function(event) {
+            console.error("Global error caught:", event.error);
+            let toast = document.createElement('div');
+            toast.className = 'bg-danger text-white p-3 rounded shadow-lg';
+            toast.style.position = 'fixed';
+            toast.style.bottom = '20px';
+            toast.style.right = '20px';
+            toast.style.zIndex = '9999';
+            toast.style.direction = 'rtl';
+            toast.style.fontFamily = 'Cairo, sans-serif';
+            toast.innerHTML = `<strong>حدث خطأ في الصفحة:</strong><br>${event.message}`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 8000);
+        });
+
+        function setProfileImage(pic, name) {
+            let initial = 'خ';
+            if (name) {
+                let trimmed = name.trim();
+                if (trimmed.length > 0) {
+                    initial = trimmed.charAt(0);
+                }
+            }
+            const defaultSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><circle cx="40" cy="40" r="40" fill="#4f46e5"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="'Cairo', sans-serif" font-size="28" font-weight="bold" fill="#ffffff">${initial}</text></svg>`;
+            const defaultPic = 'data:image/svg+xml;utf8,' + encodeURIComponent(defaultSvg);
+            document.getElementById('profileImage').src = pic || defaultPic;
+        }
+
+        function removeProfilePic() {
+            if (!confirm('هل تريد إزالة صورة الحساب؟')) return;
+            let curr = JSON.parse(localStorage.getItem('currentServant'));
+            if (!curr) return;
+            let servants = JSON.parse(localStorage.getItem('servants') || '[]');
+            let index = servants.findIndex(s => s.username === curr.username);
+            if (index > -1) {
+                servants[index].profilePic = null;
+                localStorage.setItem('servants', JSON.stringify(servants));
+                localStorage.removeItem('localProfilePic_servant_' + curr.username);
+            }
+            setProfileImage(null, curr.username);
+        }
+
+        function healServantProfilePic() {
+            let curr = JSON.parse(localStorage.getItem('currentServant'));
+            if (!curr) return;
+            let backupPic = localStorage.getItem('localProfilePic_servant_' + curr.username);
+            if (!backupPic) return;
+
+            let servants = JSON.parse(localStorage.getItem('servants') || '[]');
+            let index = servants.findIndex(s => s.username === curr.username);
+            if (index > -1) {
+                if (!servants[index].profilePic) {
+                    console.log("Healing profile pic from local cache for servant:", curr.username);
+                    servants[index].profilePic = backupPic;
+                    isBypassingCustomSetItem = true;
+                    localStorage.setItem('servants', JSON.stringify(servants));
+                    isBypassingCustomSetItem = false;
+                }
+            }
+        }
+
+        async function login() {
+            const u = document.getElementById('servantUser').value.trim();
+            const p = document.getElementById('servantPass').value;
+
+            if (!u || !p) {
+                document.getElementById('loginError').innerText = "الرجاء كتابة اسم المستخدم وكلمة المرور!";
+                document.getElementById('loginError').classList.remove('d-none');
+                return;
+            }
+
+            const loginBtn = document.getElementById('loginSubmitBtn');
+            const originalText = loginBtn ? loginBtn.innerText : 'دخول';
+            if (loginBtn) {
+                loginBtn.disabled = true;
+                loginBtn.innerText = "جاري التحقق...";
+            }
+
+            try {
+                await syncFromServer();
+            } catch (e) {
+                console.error("Sync during login failed:", e);
+            }
+
+            if (loginBtn) {
+                loginBtn.disabled = false;
+                loginBtn.innerText = originalText;
+            }
+
+            let servants = JSON.parse(localStorage.getItem('servants') || '[]');
+            const found = servants.find(s => s.username.trim().toLowerCase() === u.toLowerCase() && s.password === p);
+
+            if (found) {
+                found.lastActive = new Date().toISOString();
+                localStorage.setItem('currentServant', JSON.stringify({ username: found.username }));
+                
+                let servantIndex = servants.findIndex(s => s.username === found.username);
+                if (servantIndex > -1) {
+                    servants[servantIndex].lastActive = found.lastActive;
+                    localStorage.setItem('servants', JSON.stringify(servants));
+                }
+
+                document.getElementById('displayServantName').innerText = found.fullName || found.username;
+                document.getElementById('displayOsraName').innerText = found.osra && found.osra !== 'عام' ? `أسرة: ${found.osra}` : 'خدمة عامة';
+                setProfileImage(found.profilePic, found.username);
+
+                document.getElementById('authSection').classList.add('d-none');
+                document.getElementById('dashboardSection').classList.remove('d-none');
+                loadWaznat();
+                refreshNotifications();
+            } else {
+                document.getElementById('loginError').innerText = "اسم المستخدم أو كلمة المرور غير صحيحة! (يجب أن يتم تسجيلك بواسطة الكاهن أولاً)";
+                document.getElementById('loginError').classList.remove('d-none');
+            }
+        }
+
+        function logout() {
+        async function logout() {
+            let curr = JSON.parse(localStorage.getItem('currentServant'));
+            if (curr && isServerMode()) {
+                let servantsList = JSON.parse(localStorage.getItem('servants') || '[]');
+                let me = servantsList.find(s => s.username === curr.username);
+                if (me) {
+                    me.lastActive = new Date(0).toISOString();
+                    try {
+                        await localStorage.setItem('servants', JSON.stringify(servantsList));
+                    } catch (e) {
+                        console.error("Failed to sync offline status during logout:", e);
+                    }
+                }
+            }
+            
+            localStorage.removeItem('currentServant');
+            localStorage.removeItem('activeTabServant');
+            document.getElementById('servantUser').value = '';
+            document.getElementById('servantPass').value = '';
+            document.getElementById('dashboardSection').classList.add('d-none');
+            document.getElementById('authSection').classList.remove('d-none');
+        }}
+
+        function switchTab(tabId, el) {
+            const targetTab = document.getElementById(tabId);
+            if (!targetTab) return;
+
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(t => t.classList.remove('active'));
+            targetTab.classList.add('active');
+            if (el) el.classList.add('active');
+
+            localStorage.setItem('activeTabServant', tabId);
+
+            if (tabId === 'messagesTab') {
+                populateChatRecipients();
+                loadMessages();
+            } else if (tabId === 'addWaznaTab') {
+                populateServantOsraDropdown();
+            }
+        }
+
+        function populateServantOsraDropdown() {
+            let currServant = JSON.parse(localStorage.getItem('currentServant'));
+            if (!currServant) return;
+            let servants = JSON.parse(localStorage.getItem('servants') || '[]');
+            let me = servants.find(s => s.username === currServant.username);
+            if (!me) return;
+            let select = document.getElementById('addWaznaOsra');
+            if (!select) return;
+            select.innerHTML = '<option value="">اختر الأسرة</option>';
+            let osraNames = me.osra ? me.osra.split(',').map(o => o.trim()).filter(Boolean) : [];
+            osraNames.forEach(o => {
+                select.innerHTML += `<option value="${o}">${o}</option>`;
+            });
+            if (osraNames.length === 1) {
+                select.value = osraNames[0];
+            }
+        }
+
+        const darkModeBtn = document.getElementById('darkModeBtn');
+        darkModeBtn.addEventListener('click', () => {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-bs-theme');
+            const icon = darkModeBtn.querySelector('i');
+
+            if (currentTheme === 'dark') {
+                html.removeAttribute('data-bs-theme');
+                icon.classList.replace('fa-sun', 'fa-moon');
+                icon.classList.replace('text-warning', 'text-dark');
+                localStorage.setItem('servantDashboardTheme', 'light');
+            } else {
+                html.setAttribute('data-bs-theme', 'dark');
+                icon.classList.replace('fa-moon', 'fa-sun');
+                icon.classList.replace('text-dark', 'text-warning');
+                localStorage.setItem('servantDashboardTheme', 'dark');
+            }
+        });
+
+        function resizeAndCompressImage(file, callback) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = new Image();
+                img.onload = function () {
+                    const canvas = document.createElement('canvas');
+                    const MAX_WIDTH = 120;
+                    const MAX_HEIGHT = 120;
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > height) {
+                        if (width > MAX_WIDTH) {
+                            height *= MAX_WIDTH / width;
+                            width = MAX_WIDTH;
+                        }
+                    } else {
+                        if (height > MAX_HEIGHT) {
+                            width *= MAX_HEIGHT / height;
+                            height = MAX_HEIGHT;
+                        }
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.7);
+                    callback(compressedDataUrl);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Crop Canvas Tool Variables & Functions
+        let cropImage = new Image();
+        let cropCanvas, cropCtx;
+        let imgX = 0, imgY = 0, imgScale = 1;
+        let isDragging = false, startX, startY;
+        let cropCallback = null;
+
+        function initCropTool(file, callback) {
+            cropCallback = callback;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                cropImage.src = e.target.result;
+            };
+            cropImage.onload = function() {
+                cropCanvas = document.getElementById('cropCanvas');
+                cropCtx = cropCanvas.getContext('2d');
+                
+                document.getElementById('cropZoomRange').value = 1;
+                imgScale = 1;
+                
+                let canvasRatio = cropCanvas.width / cropCanvas.height;
+                let imgRatio = cropImage.width / cropImage.height;
+                
+                if (imgRatio > canvasRatio) {
+                    imgScale = cropCanvas.height / cropImage.height;
+                } else {
+                    imgScale = cropCanvas.width / cropImage.width;
+                }
+                
+                let minScale = imgScale;
+                let maxScale = imgScale * 4;
+                let zoomRange = document.getElementById('cropZoomRange');
+                zoomRange.min = minScale;
+                zoomRange.max = maxScale;
+                zoomRange.value = minScale;
+                
+                imgX = (cropCanvas.width - cropImage.width * imgScale) / 2;
+                imgY = (cropCanvas.height - cropImage.height * imgScale) / 2;
+                
+                drawCropCanvas();
+                
+                var myModal = new bootstrap.Modal(document.getElementById('cropImageModal'));
+                myModal.show();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function drawCropCanvas() {
+            if (!cropCtx) return;
+            cropCtx.clearRect(0, 0, cropCanvas.width, cropCanvas.height);
+            
+            cropCtx.save();
+            cropCtx.drawImage(cropImage, imgX, imgY, cropImage.width * imgScale, cropImage.height * imgScale);
+            cropCtx.restore();
+            
+            cropCtx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+            cropCtx.beginPath();
+            cropCtx.rect(0, 0, cropCanvas.width, cropCanvas.height);
+            let radius = 110;
+            let cx = cropCanvas.width / 2;
+            let cy = cropCanvas.height / 2;
+            cropCtx.arc(cx, cy, radius, 0, Math.PI * 2, true);
+            cropCtx.fill();
+            
+            cropCtx.strokeStyle = '#ffffff';
+            cropCtx.lineWidth = 2;
+            cropCtx.beginPath();
+            cropCtx.arc(cx, cy, radius, 0, Math.PI * 2);
+            cropCtx.stroke();
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const canvas = document.getElementById('cropCanvas');
+            if (!canvas) return;
+            
+            const getEventCoords = (e) => {
+                if (e.touches && e.touches.length > 0) {
+                    return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                }
+                return { x: e.clientX, y: e.clientY };
+            };
+            
+            const startDrag = (e) => {
+                isDragging = true;
+                const coords = getEventCoords(e);
+                startX = coords.x - imgX;
+                startY = coords.y - imgY;
+                if (e.cancelable) e.preventDefault();
+            };
+            
+            const drag = (e) => {
+                if (!isDragging) return;
+                const coords = getEventCoords(e);
+                imgX = coords.x - startX;
+                imgY = coords.y - startY;
+                drawCropCanvas();
+                if (e.cancelable) e.preventDefault();
+            };
+            
+            const stopDrag = () => {
+                isDragging = false;
+            };
+            
+            canvas.addEventListener('mousedown', startDrag);
+            canvas.addEventListener('mousemove', drag);
+            canvas.addEventListener('mouseup', stopDrag);
+            canvas.addEventListener('mouseleave', stopDrag);
+            
+            canvas.addEventListener('touchstart', startDrag, { passive: false });
+            canvas.addEventListener('touchmove', drag, { passive: false });
+            canvas.addEventListener('touchend', stopDrag);
+            
+            const zoomRange = document.getElementById('cropZoomRange');
+            if (zoomRange) {
+                zoomRange.addEventListener('input', (e) => {
+                    let oldScale = imgScale;
+                    imgScale = parseFloat(e.target.value);
+                    let cx = canvas.width / 2;
+                    let cy = canvas.height / 2;
+                    imgX = cx - (cx - imgX) * (imgScale / oldScale);
+                    imgY = cy - (cy - imgY) * (imgScale / oldScale);
+                    drawCropCanvas();
+                });
+            }
+        });
+
+        function performCrop() {
+            const outCanvas = document.createElement('canvas');
+            outCanvas.width = 150;
+            outCanvas.height = 150;
+            const outCtx = outCanvas.getContext('2d');
+            
+            let radius = 110;
+            let cx = cropCanvas.width / 2;
+            let cy = cropCanvas.height / 2;
+            let sx = cx - radius;
+            let sy = cy - radius;
+            let sSize = radius * 2;
+            
+            outCtx.drawImage(cropCanvas, sx, sy, sSize, sSize, 0, 0, 150, 150);
+            const dataUrl = outCanvas.toDataURL('image/jpeg', 0.85);
+            
+            if (cropCallback) {
+                cropCallback(dataUrl);
+            }
+            
+            let myModalEl = document.getElementById('cropImageModal');
+            let modal = bootstrap.Modal.getInstance(myModalEl);
+            if (modal) modal.hide();
+        }
+        
+        function cancelCrop() {
+            let pUpload = document.getElementById('settingsProfileUpload');
+            if (pUpload) pUpload.value = '';
+            let sUpload = document.getElementById('servantProfileUpload');
+            if (sUpload) sUpload.value = '';
+        }
+
+        function changeProfilePic(event) {
+            const file = event.target.files[0];
+            if (file) {
+                initCropTool(file, function (dataUrl) {
+                    document.getElementById('profileImage').src = dataUrl;
+                    let curr = JSON.parse(localStorage.getItem('currentServant'));
+                    if (curr) {
+                        let servants = JSON.parse(localStorage.getItem('servants') || '[]');
+                        let index = servants.findIndex(s => s.username === curr.username);
+                        if (index > -1) {
+                            servants[index].profilePic = dataUrl;
+                            localStorage.setItem('servants', JSON.stringify(servants));
+                            localStorage.setItem('localProfilePic_servant_' + curr.username, dataUrl);
+                        }
+                    }
+                });
+            }
+        }
+
+        function calculateAgeFromBirth(birthDateStr) {
+            if (!birthDateStr) return '';
+            const birth = new Date(birthDateStr);
+            const today = new Date();
+            let age = today.getFullYear() - birth.getFullYear();
+            const m = today.getMonth() - birth.getMonth();
+            if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
+            return age >= 0 ? age : '';
+        }
+
+        function updateServantWaznaAge() {
+            document.getElementById('addWaznaAge').value = calculateAgeFromBirth(document.getElementById('addWaznaBirthDate').value);
+            validateServantWaznaForm();
+        }
+
+        function validateServantWaznaForm() {
+            const n = document.getElementById('addWaznaName').value.trim();
+            const p = document.getElementById('addWaznaPhone').value.trim();
+            const osra = document.getElementById('addWaznaOsra').value;
+            document.getElementById('addWaznaBtn').disabled = !(n && p && osra);
+        }
+
+        function saveWazna() {
+            const n = document.getElementById('addWaznaName').value.trim();
+            const p = document.getElementById('addWaznaPhone').value.trim();
+            const birthDate = document.getElementById('addWaznaBirthDate').value;
+            const a = document.getElementById('addWaznaAge').value;
+            const address = document.getElementById('addWaznaAddress').value.trim();
+            const notes = document.getElementById('addWaznaNotes').value.trim();
+            const osra = document.getElementById('addWaznaOsra').value;
+            const msg = document.getElementById('addWaznaMsg');
+
+            if (n && p && osra) {
+                let waznat = JSON.parse(localStorage.getItem('waznat') || '[]');
+                let curr = JSON.parse(localStorage.getItem('currentServant'));
+                waznat.push({
+                    id: Date.now(),
+                    servantUser: curr.username,
+                    name: n,
+                    phone: p,
+                    birthDate: birthDate,
+                    age: a,
+                    address: address,
+                    notes: notes,
+                    lastCallResult: 'لم يتم الاتصال بعد',
+                    timestamp: new Date().toISOString(),
+                    osra: osra
+                });
+                localStorage.setItem('waznat', JSON.stringify(waznat));
+
+                msg.className = "mt-3 fw-bold text-success";
+                msg.innerText = "تم حفظ المخدوم بنجاح!";
+                msg.classList.remove('d-none');
+
+                document.getElementById('addWaznaName').value = '';
+                document.getElementById('addWaznaPhone').value = '';
+                document.getElementById('addWaznaBirthDate').value = '';
+                document.getElementById('addWaznaAge').value = '';
+                document.getElementById('addWaznaAddress').value = '';
+                document.getElementById('addWaznaNotes').value = '';
+                document.getElementById('addWaznaOsra').value = '';
+                validateServantWaznaForm();
+
+                loadWaznat();
+                setTimeout(() => msg.classList.add('d-none'), 3000);
+            } else {
+                msg.className = "mt-3 fw-bold text-danger";
+                msg.innerText = "الرجاء إدخال الاسم ورقم الهاتف واختيار الأسرة.";
+                msg.classList.remove('d-none');
+            }
+        }
+
+        function loadWaznat() {
+            checkWeeklyResetAndApply();
+            checkDeadlines();
+            let curr = JSON.parse(localStorage.getItem('currentServant'));
+            if (!curr) return;
+            let servantsList = JSON.parse(localStorage.getItem('servants') || '[]');
+            let me = servantsList.find(s => s.username === curr.username);
+            if (!me) return;
+            
+            let fasl = me.fasl || 'عام';
+
+            // Populate family filter dropdown if not populated yet
+            let osraFilter = document.getElementById('servantOsraFilter');
+            if (osraFilter && osraFilter.options.length <= 1) {
+                let selectedVal = osraFilter.value;
+                osraFilter.innerHTML = '<option value="">كل الأسر</option>';
+                if (me.osra) {
+                    let osraNames = me.osra.split(',').map(o => o.trim()).filter(Boolean);
+                    if (osraNames.length > 1) {
+                        document.getElementById('osraFilterContainer').classList.remove('d-none');
+                        osraNames.forEach(o => {
+                            let opt = document.createElement('option');
+                            opt.value = o;
+                            opt.innerText = o;
+                            if (o === selectedVal) opt.selected = true;
+                            osraFilter.appendChild(opt);
+                        });
+                    } else {
+                        document.getElementById('osraFilterContainer').classList.add('d-none');
+                    }
+                } else {
+                    document.getElementById('osraFilterContainer').classList.add('d-none');
+                }
+            }
+
+            let waznat = JSON.parse(localStorage.getItem('waznat') || '[]');
+            let myWaznat = waznat.filter(w => w.servantUser === curr.username);
+
+            // Apply Osra filter if selected
+            if (osraFilter && osraFilter.value) {
+                myWaznat = myWaznat.filter(w => w.osra === osraFilter.value);
+            }
+
+            document.getElementById('waznatCountBadge').innerText = myWaznat.length;
+
+            let tbody = document.getElementById('myWaznatTableBody');
+            tbody.innerHTML = '';
+
+            if (myWaznat.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="10" class="text-muted py-4">لا يوجد مخدومين حالياً.</td></tr>';
+            } else {
+                let isDlPassed = isCurrentDeadlinePassed();
+                myWaznat.forEach((w, index) => {
+                    let badgeClass = w.lastCallResult === 'رد' ? 'bg-success' : (w.lastCallResult === 'لم يرد' ? 'bg-warning text-dark' : (w.lastCallResult === 'لم يفتقد' ? 'bg-danger' : 'bg-secondary'));
+                                        let btnDisabled = isDlPassed ? 'disabled title="متأخر عن الديدلاين - لا يمكنك تسجيل الافتقاد"' : '';
+                    let visitationDateText = (w.lastCallResult === 'رد' || w.lastCallResult === 'لم يرد') && w.timestamp 
+                        ? formatArabicDateTime(w.timestamp) 
+                        : 'لم يفتقد بعد';
+                    
+                    tbody.innerHTML += `<tr>
+                        <td>${index + 1}</td>
+                        <td class="fw-bold">${w.name}</td>
+                        <td dir="ltr">${w.phone}</td>
+                        <td>${w.osra || 'عام'}</td>
+                        <td>${fasl}</td>
+                        <td>${w.age || '-'}</td>
+                        <td>${w.birthDate || '-'}</td>
+                        <td><span class="badge ${badgeClass}">${w.lastCallResult}</span></td>
+                        <td class="small">${visitationDateText}</td>
+                        <td>
+                            <div class="d-flex justify-content-center gap-1">
+                                <button class="btn btn-sm btn-primary" ${btnDisabled} onclick="initiateCall('${w.id}', '${w.name}', '${w.phone}')">
+                                    <i class="fas fa-phone"></i> اتصال
+                                </button>
+                                <button class="btn btn-sm btn-outline-warning" onclick="editWaznaByServant('${w.id}')">
+                                    <i class="fas fa-edit"></i> تعديل
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger" onclick="deleteWaznaByServant('${w.id}')">
+                                    <i class="fas fa-trash"></i> إزالة
+                                </button>
+                            </div>
+                        </td>
+                    </tr>`;
+                });
+            }
+        }
+
+        function checkWeeklyResetAndApply() {
+    // تم تعطيل التصفير التلقائي الأسبوعي بناءً على الطلب.
+    // الاعتماد الحالي كلياً على الـ Reset الذي يتم عند تجديد الديدلاين لضمان الدقة.
+}
+        
+        function getStartOfCurrentWeek(date) {
+            let d = new Date(date);
+            let day = d.getDay(); // 0 = Sunday, 1 = Monday, ..., 6 = Saturday
+            let diff = (day - 6 + 7) % 7; // days since last Saturday
+            let startOfWeek = new Date(d);
+            startOfWeek.setDate(d.getDate() - diff);
+            startOfWeek.setHours(0, 0, 0, 0);
+            return startOfWeek;
+        }
+
+        function populateEditServantOsraDropdown(currentWaznaOsra) {
+            let currServant = JSON.parse(localStorage.getItem('currentServant'));
+            if (!currServant) return;
+            let servants = JSON.parse(localStorage.getItem('servants') || '[]');
+            let me = servants.find(s => s.username === currServant.username);
+            if (!me) return;
+            let select = document.getElementById('editWaznaOsra');
+            if (!select) return;
+            select.innerHTML = '<option value="">اختر الأسرة</option>';
+            let osraNames = me.osra ? me.osra.split(',').map(o => o.trim()).filter(Boolean) : [];
+            osraNames.forEach(o => {
+                select.innerHTML += `<option value="${o}">${o}</option>`;
+            });
+            if (currentWaznaOsra) {
+                select.value = currentWaznaOsra;
+            }
+        }
+
+        function editWaznaByServant(id) {
+            let waznat = JSON.parse(localStorage.getItem('waznat') || '[]');
+            let w = waznat.find(item => item.id == id);
+            if (!w) {
+                alert("لم يتم العثور على المخدوم!");
+                return;
+            }
+            document.getElementById('editWaznaId').value = w.id;
+            document.getElementById('editWaznaName').value = w.name;
+            document.getElementById('editWaznaPhone').value = w.phone;
+            document.getElementById('editWaznaBirthDate').value = w.birthDate || '';
+            document.getElementById('editWaznaAge').value = w.age || '';
+            document.getElementById('editWaznaAddress').value = w.address || '';
+            document.getElementById('editWaznaNotes').value = w.notes || '';
+            
+            populateEditServantOsraDropdown(w.osra);
+            
+            let modal = new bootstrap.Modal(document.getElementById('editWaznaModal'));
+            modal.show();
+        }
+
+        function calculateEditAge() {
+            let birthDate = document.getElementById('editWaznaBirthDate').value;
+            document.getElementById('editWaznaAge').value = calculateAgeFromBirth(birthDate);
+        }
+
+        function updateWaznaByServantSubmit() {
+            let id = document.getElementById('editWaznaId').value;
+            let name = document.getElementById('editWaznaName').value.trim();
+            let phone = document.getElementById('editWaznaPhone').value.trim();
+            let birthDate = document.getElementById('editWaznaBirthDate').value;
+            let age = document.getElementById('editWaznaAge').value;
+            let address = document.getElementById('editWaznaAddress').value.trim();
+            let notes = document.getElementById('editWaznaNotes').value.trim();
+            let osra = document.getElementById('editWaznaOsra').value;
+
+            if (!name || !phone || !osra) {
+                alert("الرجاء ملء الحقول المطلوبة!");
+                return;
+            }
+
+            let waznat = JSON.parse(localStorage.getItem('waznat') || '[]');
+            let index = waznat.findIndex(item => String(item.id) === String(id));
+            if (index > -1) {
+                waznat[index].name = name;
+                waznat[index].phone = phone;
+                waznat[index].birthDate = birthDate;
+                waznat[index].age = age;
+                waznat[index].address = address;
+                waznat[index].notes = notes;
+                waznat[index].osra = osra;
+
+                localStorage.setItem('waznat', JSON.stringify(waznat));
+
+                // Hide modal
+                let modalEl = document.getElementById('editWaznaModal');
+                let modal = bootstrap.Modal.getInstance(modalEl);
+                if (modal) {
+                    modal.hide();
+                } else {
+                    let myModal = bootstrap.Modal.getOrCreateInstance(modalEl);
+                    myModal.hide();
+                }
+
+                alert("تم تحديث بيانات المخدوم بنجاح.");
+                loadWaznat();
+            } else {
+                alert("حدث خطأ أثناء حفظ التعديلات.");
+            }
+        }
+
+        function deleteWaznaByServant(id) {
+            if (confirm("هل أنت متأكد من إزالة هذا المخدوم نهائياً؟")) {
+                let waznat = JSON.parse(localStorage.getItem('waznat') || '[]');
+                let updated = waznat.filter(item => String(item.id) !== String(id));
+                if (waznat.length !== updated.length) {
+                    localStorage.setItem('waznat', JSON.stringify(updated));
+                    alert("تم إزالة المخدوم بنجاح.");
+                    loadWaznat();
+                }
+            }
+        }
+
+        function initiateCall(id, personName, phone) {
+            if (phone) {
+                window.location.href = 'tel:' + phone;
+            }
+            setTimeout(() => {
+                document.getElementById('modalPersonName').innerText = `للمخدوم: ${personName}`;
+                document.getElementById('modalPersonId').value = id;
+                var myModal = new bootstrap.Modal(document.getElementById('callActionModal'));
+                myModal.show();
+            }, 1000);
+        }
+
+        function openCallModal(id, personName) {
+            document.getElementById('modalPersonName').innerText = `للمخدوم: ${personName}`;
+            document.getElementById('modalPersonId').value = id;
+            var myModal = new bootstrap.Modal(document.getElementById('callActionModal'));
+            myModal.show();
+        }
+
+        function toLocalDateTimeValue(date) {
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+        }
+
+        function normalizeServantDeadline(dl) {
+            if (dl.datetime) return dl;
+            if (dl.date && dl.time) {
+                return { ...dl, datetime: `${dl.date}T${dl.time}` };
+            }
+            if (typeof dl.weekday !== 'undefined' && dl.time) {
+                const now = new Date();
+                const target = new Date(now);
+                const weekday = parseInt(dl.weekday, 10);
+                let diff = weekday - target.getDay();
+                if (diff < 0) diff += 7;
+                target.setDate(target.getDate() + diff);
+                const [h, m] = dl.time.split(':');
+                target.setHours(parseInt(h, 10), parseInt(m, 10), 0, 0);
+                return { ...dl, datetime: toLocalDateTimeValue(target) };
+            }
+            return dl;
+        }
+
+        function checkDeadlines() {
+            let currServant = JSON.parse(localStorage.getItem('currentServant'));
+            if (!currServant) return;
+
+            let servants = JSON.parse(localStorage.getItem('servants') || '[]');
+            let me = servants.find(s => s.username === currServant.username);
+            if (!me) return;
+
+            let deadlines = JSON.parse(localStorage.getItem('deadlines') || '{}');
+            let data = deadlines[me.priestUser];
+            if (!data) return;
+
+            let deadlineList = Array.isArray(data)
+                ? data.map(normalizeServantDeadline)
+                : (data.timestamp ? [{ scope: 'all', scopeValue: '', datetime: data.timestamp, id: 'legacy' }] : []);
+
+            let initialLength = deadlineList.length;
+            deadlineList = deadlineList.filter(dl => {
+                if (dl.datetime) {
+                    return !shouldDeleteDeadlineAfterFriday(dl.datetime);
+                }
+                return true;
+            });
+            let deadlineListChanged = (deadlineList.length !== initialLength);
+
+            if (deadlineListChanged) {
+                deadlines[me.priestUser] = deadlineList;
+                localStorage.setItem('deadlines', JSON.stringify(deadlines));
+            }
+
+            if (deadlineList.length === 0) return;
+
+            const priorities = { servant: 3, fasl: 2, osra: 1, all: 0 };
+            let applicable = null;
+            let bestPriority = -1;
+            deadlineList.forEach(dl => {
+                let matches = dl.scope === 'all' ||
+                    (dl.scope === 'osra' && me.osra === dl.scopeValue) ||
+                    (dl.scope === 'fasl' && me.fasl === dl.scopeValue) ||
+                    (dl.scope === 'servant' && me.username === dl.scopeValue);
+                if (matches && priorities[dl.scope] > bestPriority) {
+                    applicable = dl;
+                    bestPriority = priorities[dl.scope];
+                }
+            });
+            if (!applicable || !applicable.datetime) return;
+
+            const passed = new Date() >= new Date(applicable.datetime);
+            if (!passed) return;
+            let dbDl = deadlineList.find(d => d.id === applicable.id);
+            if (dbDl) {
+                if (dbDl.applied) {
+                    if (deadlineListChanged) {
+                        deadlines[me.priestUser] = deadlineList;
+                        localStorage.setItem('deadlines', JSON.stringify(deadlines));
+                    }
+                    return;
+                }
+                dbDl.applied = true;
+                deadlineListChanged = true;
+            }
+
+            let waznat = JSON.parse(localStorage.getItem('waznat') || '[]');
+            let changed = false;
+            let deadlineTime = new Date(applicable.datetime);
+            waznat.forEach(w => {
+                if (w.servantUser === currServant.username) {
+                    let isLate = w.lastCallResult === 'رد' && w.timestamp && (new Date(w.timestamp) >= deadlineTime);
+                    let isNotCompleted = w.lastCallResult !== 'رد' && w.lastCallResult !== 'لم يفتقد';
+                    
+                    if (isLate || isNotCompleted) {
+                        w.lastCallResult = 'لم يفتقد';
+                        w.timestamp = new Date().toISOString();
+                        changed = true;
+                    }
+                }
+            });
+            if (changed) localStorage.setItem('waznat', JSON.stringify(waznat));
+            if (deadlineListChanged) {
+                deadlines[me.priestUser] = deadlineList;
+                localStorage.setItem('deadlines', JSON.stringify(deadlines));
+            }
+        }
+
+                function submitCall(result) {
+            // التحقق من الديدلاين قبل السماح بتسجيل الافتقاد
+            if (isCurrentDeadlinePassed()) {
+                alert("عفواً، لقد انتهى الموعد النهائي للافتقاد. لا يمكنك تسجيل حالة جديدة.");
+                let modal = bootstrap.Modal.getInstance(document.getElementById('callModal'));
+                if (modal) modal.hide();
+                return;
+            }
+
+            const id = document.getElementById('modalPersonId').value;
+            let waznat = JSON.parse(localStorage.getItem('waznat') || '[]');
+            let index = waznat.findIndex(w => String(w.id) === String(id));
+            if (index > -1) {
+                let finalResult = result === 'إلغاء' ? 'لم يتم الاتصال بعد' : result;
+                waznat[index].lastCallResult = finalResult;
+                waznat[index].timestamp = result === 'إلغاء' ? null : new Date().toISOString();
+                
+                // Add to history list if it's a real call result
+                if (finalResult === 'رد' || finalResult === 'لم يرد') {
+                    waznat[index].history = waznat[index].history || [];
+                    waznat[index].history.push({
+                        result: finalResult,
+                        timestamp: waznat[index].timestamp
+                    });
+                }
+
+                localStorage.setItem('waznat', JSON.stringify(waznat));
+                loadWaznat();
+            }
+        }
+
+        function isCurrentDeadlinePassed() {
+            let dl = getServantDeadline();
+            if (!dl || !dl.datetime) return false;
+            return new Date() >= new Date(dl.datetime);
+        }
+
+        function getServantDeadline() {
+            let currServant = JSON.parse(localStorage.getItem('currentServant'));
+            if (!currServant) return null;
+
+            let servants = JSON.parse(localStorage.getItem('servants') || '[]');
+            let me = servants.find(s => s.username === currServant.username);
+            if (!me) return null;
+
+            let deadlines = JSON.parse(localStorage.getItem('deadlines') || '{}');
+            let data = deadlines[me.priestUser];
+            if (!data) return null;
+
+            let deadlineList = Array.isArray(data) ? data.map(normalizeServantDeadline) : [];
+            if (deadlineList.length === 0) return null;
+
+            const priorities = { servant: 3, fasl: 2, osra: 1, all: 0 };
+            let applicable = null;
+            let bestPriority = -1;
+            
+            let myOsraList = me.osra ? me.osra.split(',').map(o => o.trim()).filter(Boolean) : [];
+
+            deadlineList.forEach(dl => {
+                let matches = dl.scope === 'all' ||
+                    (dl.scope === 'osra' && myOsraList.includes(dl.scopeValue)) ||
+                    (dl.scope === 'fasl' && me.fasl === dl.scopeValue) ||
+                    (dl.scope === 'servant' && me.username === dl.scopeValue);
+                if (matches && priorities[dl.scope] > bestPriority) {
+                    applicable = dl;
+                    bestPriority = priorities[dl.scope];
+                }
+            });
+            return applicable;
+        }
+
+        function checkNewDeadlineAlert() {
+            let dl = getServantDeadline();
+            if (!dl || !dl.datetime) return;
+
+            if (new Date(dl.datetime) > new Date()) {
+                let lastAlerted = localStorage.getItem('lastAlertedDeadline_' + dl.id);
+                if (!lastAlerted) {
+                    localStorage.setItem('lastAlertedDeadline_' + dl.id, 'true');
+                    alert(`🚨 تنبيه هام: تم تحديد موعد نهائي جديد للافتقاد:\n${formatArabicDateTime(dl.datetime)}`);
+                }
+            }
+        }
+
+        function refreshNotifications() {
+            let currServant = JSON.parse(localStorage.getItem('currentServant'));
+            if (!currServant) return;
+
+            let servants = JSON.parse(localStorage.getItem('servants') || '[]');
+            let me = servants.find(s => s.username === currServant.username);
+            if (!me) return;
+
+            let readTimeStr = localStorage.getItem(currServant.username + '_notifications_read_time');
+            let readTime = readTimeStr ? new Date(readTimeStr) : new Date(0);
+
+            let items = [];
+
+            let messages = JSON.parse(localStorage.getItem('chat_messages') || '[]');
+            let myOsras = me.osra ? me.osra.split(',').map(o => o.trim()).filter(Boolean) : [];
+            let myMessages = messages.filter(m => {
+                if (m.senderType !== 'priest') return false;
+                if (m.chatId === `all_${me.priestUser}`) return true;
+                if (m.chatId === `servant_${me.username}_${me.priestUser}`) return true;
+                if (myOsras.some(o => m.chatId === `osra_${o}_${me.priestUser}`)) return true;
+                if (me.fasl && myOsras.some(o => m.chatId === `fasl_${o}_${me.fasl}_${me.priestUser}`)) return true;
+                return false;
+            });
+
+            myMessages.forEach(m => {
+                let isUnread = !m.isRead && new Date(m.timestamp) > readTime;
+                let bodyText = m.content ? m.content : (m.image ? '[صورة]' : '[رسالة فارغة]');
+                let shortText = bodyText.substring(0, 30) + (bodyText.length > 30 ? '...' : '');
+                items.push({
+                    type: 'primary',
+                    text: `رسالة جديدة من أبونا: ${shortText}`,
+                    isUnread: isUnread,
+                    timestamp: new Date(m.timestamp)
+                });
+            });
+
+            let dl = getServantDeadline();
+            if (dl && dl.datetime) {
+                let dlTime = new Date(dl.datetime);
+                if (dlTime > new Date()) {
+                    let isUnread = dlTime > readTime;
+                    items.push({
+                        type: 'warning',
+                        text: `الديدلاين القادم: ${formatArabicDateTime(dl.datetime)}`,
+                        isUnread: isUnread,
+                        timestamp: dlTime
+                    });
+                } else if (!dl.applied) {
+                    let isUnread = dlTime > readTime;
+                    items.push({
+                        type: 'danger',
+                        text: `انتهى الديدلاين في: ${formatArabicDateTime(dl.datetime)}`,
+                        isUnread: isUnread,
+                        timestamp: dlTime
+                    });
+                }
+            }
+
+            items.sort((a, b) => b.timestamp - a.timestamp);
+
+            let list = document.getElementById('notificationsList');
+            let badge = document.getElementById('notificationsBadge');
+            
+            list.innerHTML = `<li>
+                                <div class="dropdown-header d-flex justify-content-between align-items-center fw-bold">
+                                    <span>الإشعارات</span>
+                                    <button class="btn btn-sm btn-link text-success p-0" onclick="markAllNotificationsAsRead(event)" title="تحديد الكل كمقروء">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                </div>
+                            </li>`;
+
+            let unreadCount = items.filter(item => item.isUnread).length;
+            if (unreadCount > 0) {
+                badge.innerText = unreadCount;
+                badge.classList.remove('d-none');
+            } else {
+                badge.classList.add('d-none');
+            }
+
+            if (items.length === 0) {
+                list.innerHTML += '<li><span class="dropdown-item-text text-muted small px-3 py-2">لا توجد إشعارات</span></li>';
+            } else {
+                items.slice(0, 8).forEach(item => {
+                    let opacityStyle = item.isUnread ? '' : 'style="opacity: 0.6;"';
+                    let textClass = item.isUnread ? 'fw-bold' : '';
+                    let circleIcon = item.isUnread ? 'fa-circle text-primary' : 'fa-circle-notch text-muted';
+                    
+                    let clickAction = '';
+                    if (item.type === 'warning' || item.type === 'danger') {
+                        clickAction = `navigateToTab('myWaznatTab'); setTimeout(() => document.getElementById('notificationsBtn').click(), 100);`;
+                    } else if (item.type === 'primary') {
+                        clickAction = `navigateToTab('messagesTab'); setTimeout(() => document.getElementById('notificationsBtn').click(), 100);`;
+                    }
+                    
+                    list.innerHTML += `<li ${opacityStyle} style="cursor: pointer;"><span class="dropdown-item notification-item text-${item.type} ${textClass}" onclick="event.stopPropagation(); ${clickAction}"><i class="fas ${circleIcon} me-2" style="font-size:0.5rem"></i>${item.text}</span></li>`;
+                });
+            }
+        }
+
+        function navigateToTab(tabId) {
+            let sidebarNav = document.getElementById('sidebar');
+            if (!sidebarNav) return;
+            let items = sidebarNav.querySelectorAll('li.nav-item');
+            for (let li of items) {
+                let onclickAttr = li.getAttribute('onclick');
+                if (onclickAttr && onclickAttr.includes(`'${tabId}'`)) {
+                    switchTab(tabId, li);
+                    break;
+                }
+            }
+        }
+
+        function markAllNotificationsAsRead(event) {
+    // منع انتشار الحدث لضمان عدم إغلاق القائمة أو حدوث سلوك غير متوقع في الـ DOM
+    if (event) {
+        if (typeof event.stopPropagation === 'function') {
+            event.stopPropagation();
+        } else if (event.originalEvent && typeof event.originalEvent.stopPropagation === 'function') {
+            event.originalEvent.stopPropagation();
+        }
+    }
+
+    // 1. التحقق من المستخدم الحالي
+    let currServant = JSON.parse(localStorage.getItem('currentServant'));
+    if (!currServant) {
+        console.warn("[Notification Error]: لم يتم العثور على currentServant في localStorage");
+        return;
+    }
+
+    // 2. جلب بيانات الخدام والتحقق من وجود الخادم الحالي بينهم
+    let servants = JSON.parse(localStorage.getItem('servants') || '[]');
+    let me = servants.find(s => s.username === currServant.username);
+    if (!me) {
+        console.warn(`[Notification Error]: الخادم ${currServant.username} غير موجود في مصفوفة servants`);
+        return;
+    }
+
+    // 3. جلب الرسائل وتجهيز الأسر
+    let messages = JSON.parse(localStorage.getItem('chat_messages') || '[]');
+    let changed = false;
+    let myOsras = me.osra ? me.osra.split(',').map(o => o.trim()).filter(Boolean) : [];
+
+    console.log(`[Notification Info]: جاري فحص ${messages.length} رسالة للخادم ${me.username}...`);
+
+    // 4. المرور على الرسائل وتحديث حالة القراءة
+    messages.forEach(m => {
+        let isMatch = m.chatId === `servant_${me.username}_${me.priestUser}` ||
+                      m.chatId === `all_${me.priestUser}` ||
+                      myOsras.some(o => m.chatId === `osra_${o}_${me.priestUser}`) ||
+                      (me.fasl && myOsras.some(o => m.chatId === `fasl_${o}_${me.fasl}_${me.priestUser}`));
+        
+        // شرط إضافي: التأكد من أن الرسالة ليست مرسلة من الخادم نفسه وأنها غير مقروءة بعد
+        if (isMatch && m.sender !== me.username && !m.isRead) {
+            m.isRead = true;
+            changed = true;
+        }
+    });
+
+    // 5. حفظ التعديلات إذا وجدت رسائل جديدة تم قراءتها
+    if (changed) {
+        localStorage.setItem('chat_messages', JSON.stringify(messages));
+        console.log("[Notification Success]: تم تحديث حالة الرسائل إلى 'مقروءة' بنجاح في localStorage.");
+    } else {
+        console.log("[Notification Info]: لم يتم العثور على رسائل جديدة غير مقروءة تطابق هذا الخادم.");
+    }
+    
+    // 6. تحديث وقت القراءة الإجمالي للإشعارات
+    localStorage.setItem(me.username + '_notifications_read_time', new Date().toISOString());
+    
+    // 7. تحديث الواجهة (UI)
+    if (typeof refreshNotifications === 'function') {
+        refreshNotifications();
+    } else {
+        console.error("[Notification Error]: الدالة refreshNotifications غير معرفة في السكوب الحالي! تأكد من ملفات الـ JS.");
+    }
+}
+
+        function getSenderPic(sender, senderType) {
+            if (senderType === 'priest') {
+                let priests = JSON.parse(localStorage.getItem('priests') || '[]');
+                let pr = priests.find(p => 
+                    (p.username && p.username.trim().toLowerCase() === sender.trim().toLowerCase()) || 
+                    (p.name && p.name.trim().toLowerCase() === sender.trim().toLowerCase())
+                );
+                return (pr && pr.profilePic) ? pr.profilePic : `data:image/svg+xml;utf8,` + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><circle cx="40" cy="40" r="40" fill="#4f46e5"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="'Cairo', sans-serif" font-size="16" font-weight="bold" fill="#ffffff">أبونا</text></svg>`);
+            } else {
+                let servants = JSON.parse(localStorage.getItem('servants') || '[]');
+                let srv = servants.find(s => 
+                    (s.username && s.username.trim().toLowerCase() === sender.trim().toLowerCase()) || 
+                    (s.fullName && s.fullName.trim().toLowerCase() === sender.trim().toLowerCase())
+                );
+                if (srv && srv.profilePic) return srv.profilePic;
+
+                let initial = 'خ';
+                let displayName = sender || 'خادم';
+                if (srv) {
+                    displayName = srv.fullName || srv.username || displayName;
+                }
+                let trimmed = displayName.trim();
+                if (trimmed.length > 0) {
+                    initial = trimmed.charAt(0);
+                }
+                const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><circle cx="40" cy="40" r="40" fill="#0f172a"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="'Cairo', sans-serif" font-size="28" font-weight="bold" fill="#ffffff">${initial}</text></svg>`;
+                return `data:image/svg+xml;utf8,` + encodeURIComponent(svg);
+            }
+        }
+
+        let selectedChatId = '';
+        let selectedChatName = '';
+        let replyingToMessage = null;
+        let isEditingMessageId = null;
+
+        function getChatUnreadCount(chatId, currentUsername) {
+            let messages = JSON.parse(localStorage.getItem('chat_messages') || '[]');
+            return messages.filter(m => m.chatId === chatId && m.sender !== currentUsername && !m.isRead).length;
+        }
+
+        function populateChatRecipients() {
+            let container = document.getElementById('chatChannelsList');
+            if (!container) return;
+
+            let currServant = JSON.parse(localStorage.getItem('currentServant'));
+            if (!currServant) return;
+
+            let servants = JSON.parse(localStorage.getItem('servants') || '[]');
+            let me = servants.find(s => s.username === currServant.username);
+            if (!me) return;
+
+            let osraNames = me.osra ? me.osra.split(',').map(o => o.trim()).filter(Boolean) : [];
+            let faslName = me.fasl || 'عام';
+
+            let html = '';
+
+            function getBadgeHtml(chatId) {
+                let count = getChatUnreadCount(chatId, me.username);
+                return count > 0 ? `<span class="badge bg-danger rounded-pill ms-auto">${count}</span>` : '';
+            }
+
+            // 1. General channel
+            let generalChatId = `all_${me.priestUser}`;
+            html += `<a href="#" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center fw-bold chat-channel-item" data-chat-id="${generalChatId}" data-chat-name="الرسائل العامة لجميع الخدمات">
+                <span><i class="fas fa-users me-2"></i> الرسائل العامة (كل الخدمات)</span>
+                ${getBadgeHtml(generalChatId)}
+            </a>`;
+
+            // 2. Osra channels
+            if (osraNames.length > 0) {
+                html += `<div class="list-group-header mt-3 mb-1 text-muted small fw-bold"><i class="fas fa-sitemap me-1"></i> شات الأسرة</div>`;
+                osraNames.forEach(osraName => {
+                    let osraChatId = `osra_${osraName}_${me.priestUser}`;
+                    html += `<a href="#" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center chat-channel-item" data-chat-id="${osraChatId}" data-chat-name="شات أسرة: ${osraName}">
+                        <span><i class="fas fa-layer-group me-2 text-warning"></i> أسرة: ${osraName}</span>
+                        ${getBadgeHtml(osraChatId)}
+                    </a>`;
+                });
+            }
+
+            // 3. Fasl channels
+            if (faslName && faslName !== 'عام') {
+                html += `<div class="list-group-header mt-3 mb-1 text-muted small fw-bold"><i class="fas fa-school me-1"></i> شات الفصل</div>`;
+                osraNames.forEach(osraName => {
+                    let faslChatId = `fasl_${osraName}_${faslName}_${me.priestUser}`;
+                    html += `<a href="#" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center chat-channel-item" data-chat-id="${faslChatId}" data-chat-name="شات فصل: ${faslName} (${osraName})">
+                        <span><i class="fas fa-chalkboard-teacher me-2 text-success"></i> شات فصل: ${faslName} (${osraName})</span>
+                        ${getBadgeHtml(faslChatId)}
+                    </a>`;
+                });
+            }
+
+            // 4. Private chat with Father
+            let pvtChatId = `servant_${me.username}_${me.priestUser}`;
+            html += `<div class="list-group-header mt-3 mb-1 text-muted small fw-bold"><i class="fas fa-user-tie me-1"></i> المحادثة الخاصة</div>`;
+            html += `<a href="#" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center chat-channel-item" data-chat-id="${pvtChatId}" data-chat-name="المحادثة الخاصة مع أبونا">
+                <span><i class="fas fa-user-circle me-2 text-info"></i> المحادثة الخاصة مع أبونا</span>
+                ${getBadgeHtml(pvtChatId)}
+            </a>`;
+
+            container.innerHTML = html;
+
+            // Add click events to channels
+            document.querySelectorAll('.chat-channel-item').forEach(item => {
+                item.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    document.querySelectorAll('.chat-channel-item').forEach(i => i.classList.remove('active', 'bg-primary', 'text-white'));
+                    item.classList.add('active', 'bg-primary', 'text-white');
+                    selectedChatId = item.getAttribute('data-chat-id');
+                    selectedChatName = item.getAttribute('data-chat-name');
+                    
+                    let header = document.getElementById('activeChannelHeader');
+                    if (header) {
+                        header.innerHTML = `<i class="fas fa-comments me-1"></i> ${selectedChatName}`;
+                    }
+                    
+                    loadMessages();
+                });
+            });
+
+            // Auto-select first or active channel
+            if (selectedChatId) {
+                let activeItem = document.querySelector(`.chat-channel-item[data-chat-id="${selectedChatId}"]`);
+                if (activeItem) {
+                    activeItem.classList.add('active', 'bg-primary', 'text-white');
+                } else {
+                    selectedChatId = '';
+                }
+            }
+        }
+
+        function scrollToMessage(id) {
+            const el = document.getElementById(`msg-container-${id}`);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                el.classList.add('chat-message-highlight');
+                setTimeout(() => {
+                    el.classList.remove('chat-message-highlight');
+                }, 1500);
+            }
+        }
+
+        function loadMessages() {
+            if (!selectedChatId) return;
+            if (isEditingMessageId !== null) return;
+            let chatId = selectedChatId;
+
+            let currServant = JSON.parse(localStorage.getItem('currentServant'));
+            if (!currServant) return;
+
+            let servants = JSON.parse(localStorage.getItem('servants') || '[]');
+            let me = servants.find(s => s.username === currServant.username);
+            if (!me) return;
+
+            let inputArea = document.getElementById('chatInputArea');
+            if (chatId.startsWith('all_') || chatId.startsWith('osra_')) {
+                inputArea.classList.add('d-none');
+                let notice = document.getElementById('chatReadOnlyNotice');
+                if (!notice) {
+                    notice = document.createElement('div');
+                    notice.id = 'chatReadOnlyNotice';
+                    notice.className = 'alert alert-secondary text-center fw-bold py-2 mt-2';
+                    notice.innerHTML = '<i class="fas fa-lock me-1"></i> هذه القناة للاستقبال فقط (أبونا فقط يمكنه الإرسال)';
+                    inputArea.parentNode.appendChild(notice);
+                } else {
+                    notice.classList.remove('d-none');
+                }
+            } else {
+                inputArea.classList.remove('d-none');
+                let notice = document.getElementById('chatReadOnlyNotice');
+                if (notice) notice.classList.add('d-none');
+            }
+
+            let messages = JSON.parse(localStorage.getItem('chat_messages') || '[]');
+            
+            let changed = false;
+            messages.forEach(m => {
+                if (m.chatId === chatId && m.sender !== me.username && !m.isRead) {
+                    m.isRead = true;
+                    changed = true;
+                }
+            });
+            if (changed) {
+                localStorage.setItem('chat_messages', JSON.stringify(messages));
+                populateChatRecipients();
+            }
+
+            let chatMsgs = messages.filter(m => m.chatId === chatId && !(m.deletedFor && m.deletedFor.includes(me.username)));
+
+            let container = document.getElementById('chatMessages');
+            container.innerHTML = '';
+
+            if (chatMsgs.length === 0) {
+                container.innerHTML = '<div class="text-center text-muted mt-5">لا توجد رسائل في هذه القناة. اكتب رسالة لبدء المحادثة!</div>';
+                return;
+            }
+
+            chatMsgs.forEach(msg => {
+                let isMe = msg.sender === me.username;
+                let pic = getSenderPic(msg.sender, msg.senderType);
+                let formattedTime = formatArabicDateTime(msg.timestamp);
+
+                let senderDisplayName = 'أبونا';
+                if (msg.senderType === 'servant') {
+                    let srv = servants.find(s => s.username === msg.sender);
+                    senderDisplayName = srv ? (srv.fullName || srv.username) : msg.sender;
+                }
+
+                let messageBodyHtml = '';
+                if (msg.isDeleted) {
+                    messageBodyHtml = `<em class="text-muted"><i class="fas fa-ban me-1"></i> تم حذف هذه الرسالة</em>`;
+                } else {
+                    if (msg.image) {
+                        messageBodyHtml += `<img src="${msg.image}" class="img-fluid rounded mb-2 d-block" style="max-height: 200px; cursor: pointer; object-fit: contain;" onclick="viewFullImage('${msg.image}')">`;
+                    }
+                    messageBodyHtml += `<div id="msg-text-${msg.id}" style="direction: rtl; text-align: right;">${msg.content || ''}</div>`;
+                }
+
+                let replyToHtml = '';
+                if (msg.replyTo) {
+                    let replyContent = msg.replyTo.content || (msg.replyTo.image ? '[صورة]' : '[رسالة محذوفة/فارغة]');
+                    let replySender = msg.replyTo.sender === me.username ? 'أنت' : msg.replyTo.sender;
+                    if (msg.replyTo.senderType === 'servant') {
+                        let srv = servants.find(s => s.username === msg.replyTo.sender);
+                        replySender = srv ? (srv.fullName || srv.username) : msg.replyTo.sender;
+                    } else if (msg.replyTo.senderType === 'priest') {
+                        replySender = 'أبونا';
+                    }
+                    replyToHtml = `
+                        <div class="border-start border-3 border-info ps-2 mb-2 py-1 rounded bg-light text-dark small" style="cursor: pointer; opacity: 0.85; text-align: right;" onclick="scrollToMessage(${msg.replyTo.id})">
+                            <strong class="text-info d-block" style="font-size: 0.75rem;">${replySender}</strong>
+                            <div class="text-truncate" style="max-width: 200px; font-size: 0.7rem;">${replyContent}</div>
+                        </div>
+                    `;
+                }
+
+                let editDeleteHtml = '';
+                if (isMe && !msg.isDeleted) {
+                    editDeleteHtml = `
+                        <span class="ms-2" style="cursor: pointer; opacity: 0.6;" onclick="startInlineEdit(${msg.id})"><i class="fas fa-pencil-alt text-muted" title="تعديل"></i></span>
+                        <span class="ms-1" style="cursor: pointer; opacity: 0.6;" onclick="showDeleteModal(${msg.id}, true)"><i class="fas fa-trash text-danger" title="حذف"></i></span>
+                    `;
+                } else if (!isMe && !msg.isDeleted) {
+                    editDeleteHtml = `
+                        <span class="ms-1" style="cursor: pointer; opacity: 0.6;" onclick="showDeleteModal(${msg.id}, false)"><i class="fas fa-trash text-danger" title="حذف"></i></span>
+                    `;
+                }
+
+                let editedTag = msg.isEdited ? ' <span class="text-muted" style="font-size: 0.65rem;">(معدلة)</span>' : '';
+
+                if (isMe) {
+                    container.innerHTML += `
+                    <div id="msg-container-${msg.id}" class="d-flex mb-3 justify-content-end align-items-end" dir="ltr" style="width: 100%;">
+                        <div class="d-flex flex-row align-items-center msg-hover-container" style="max-width: 85%;">
+                            <div class="msg-actions-hover me-2 d-flex align-items-center gap-2" style="font-size: 0.85rem; transition: opacity 0.2s;">
+                                ${editDeleteHtml}
+                                <span style="cursor: pointer; opacity: 0.6;" onclick="setReplyingMessage(${msg.id})"><i class="fas fa-reply text-muted" title="رد"></i></span>
+                            </div>
+                            <div class="bg-primary text-white p-2 rounded shadow-sm" style="border-bottom-right-radius: 0; word-break: break-word; direction: rtl; text-align: right;">
+                                ${replyToHtml}
+                                ${messageBodyHtml}
+                                <small class="text-white-50 d-block mt-1" style="font-size: 0.65rem; direction: rtl;">${formattedTime}${editedTag}</small>
+                            </div>
+                        </div>
+                        <img src="${pic}" width="35" height="35" class="rounded-circle border ms-2" style="object-fit: cover; min-width: 35px; min-height: 35px;">
+                    </div>`;
+                } else {
+                    container.innerHTML += `
+                    <div id="msg-container-${msg.id}" class="d-flex mb-3 justify-content-start align-items-end" dir="ltr" style="width: 100%;">
+                        <img src="${pic}" width="35" height="35" class="rounded-circle border me-2" style="object-fit: cover; min-width: 35px; min-height: 35px;">
+                        <div class="d-flex flex-row align-items-center msg-hover-container" style="max-width: 85%;">
+                            <div class="bg-white text-dark p-2 rounded shadow-sm border" style="border-bottom-left-radius: 0; text-align: right; direction: rtl; word-break: break-word;">
+                                <span class="d-block text-primary mb-1" style="font-size: 0.8rem; font-weight: bold;">${senderDisplayName}</span>
+                                ${replyToHtml}
+                                ${messageBodyHtml}
+                                <small class="text-muted d-block mt-1" style="font-size: 0.65rem; direction: rtl;">${formattedTime}${editedTag}</small>
+                            </div>
+                            <div class="msg-actions-hover ms-2 d-flex align-items-center gap-2" style="font-size: 0.85rem; transition: opacity 0.2s;">
+                                ${editDeleteHtml}
+                                <span style="cursor: pointer; opacity: 0.6;" onclick="setReplyingMessage(${msg.id})"><i class="fas fa-reply text-muted" title="رد"></i></span>
+                            </div>
+                        </div>
+                    </div>`;
+                }
+            });
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function sendMessage() {
+            if (!selectedChatId) return;
+            let chatId = selectedChatId;
+            let content = document.getElementById('chatInput').value.trim();
+            if (!content) return;
+
+            if (chatId.startsWith('all_') || chatId.startsWith('osra_')) {
+                alert("غير مسموح بالإرسال في هذه القناة.");
+                return;
+            }
+
+            let currServant = JSON.parse(localStorage.getItem('currentServant'));
+            if (!currServant) return;
+
+            let messages = JSON.parse(localStorage.getItem('chat_messages') || '[]');
+            let msgObj = {
+                id: Date.now(),
+                chatId: chatId,
+                sender: currServant.username,
+                senderType: 'servant',
+                content: content,
+                timestamp: new Date().toISOString(),
+                isRead: false
+            };
+
+            if (replyingToMessage) {
+                msgObj.replyTo = {
+                    id: replyingToMessage.id,
+                    sender: replyingToMessage.sender,
+                    senderType: replyingToMessage.senderType,
+                    content: replyingToMessage.content,
+                    image: replyingToMessage.image
+                };
+                cancelReply();
+            }
+
+            messages.push(msgObj);
+
+            localStorage.setItem('chat_messages', JSON.stringify(messages));
+            document.getElementById('chatInput').value = '';
+            loadMessages();
+            refreshNotifications();
+        }
+
+        function handleChatImageUpload(input) {
+            const file = input.files[0];
+            if (!file) return;
+            if (!file.type.startsWith('image/')) {
+                alert("يرجى اختيار ملف صورة صالح!");
+                return;
+            }
+            if (file.size > 5 * 1024 * 1024) {
+                alert("حجم الصورة كبير جداً، الحد الأقصى هو 5 ميجابايت!");
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                openImageEditor(e.target.result);
+            };
+            reader.readAsDataURL(file);
+            input.value = '';
+        }
+
+        function sendChatMessageWithImage(base64Image) {
+            if (!selectedChatId) return;
+            let currServant = JSON.parse(localStorage.getItem('currentServant'));
+            if (!currServant) return;
+
+            let messages = JSON.parse(localStorage.getItem('chat_messages') || '[]');
+            let msgObj = {
+                id: Date.now(),
+                chatId: selectedChatId,
+                sender: currServant.username,
+                senderType: 'servant',
+                content: '',
+                image: base64Image,
+                timestamp: new Date().toISOString(),
+                isRead: false
+            };
+
+            if (replyingToMessage) {
+                msgObj.replyTo = {
+                    id: replyingToMessage.id,
+                    sender: replyingToMessage.sender,
+                    senderType: replyingToMessage.senderType,
+                    content: replyingToMessage.content,
+                    image: replyingToMessage.image
+                };
+                cancelReply();
+            }
+
+            messages.push(msgObj);
+            localStorage.setItem('chat_messages', JSON.stringify(messages));
+            loadMessages();
+        }
+
+        function startInlineEdit(id) {
+            const textEl = document.getElementById(`msg-text-${id}`);
+            if (!textEl) return;
+
+            isEditingMessageId = id;
+            const currentText = textEl.innerText;
+            textEl.innerHTML = `
+                <div class="d-flex align-items-center mt-1" style="min-width: 200px; direction: rtl;">
+                    <input type="text" id="edit-input-${id}" class="form-control form-control-sm text-end" value="${currentText.replace(/"/g, '&quot;')}" style="direction: rtl; text-align: right; unicode-bidi: plaintext;">
+                    <button class="btn btn-sm btn-success ms-1 p-1 px-2" onclick="saveInlineEdit(${id})" title="حفظ"><i class="fas fa-check"></i></button>
+                    <button class="btn btn-sm btn-secondary ms-1 p-1 px-2" onclick="cancelInlineEdit(${id}, '${currentText.replace(/'/g, "\\'")}')" title="إلغاء"><i class="fas fa-times"></i></button>
+                </div>
+            `;
+            const input = document.getElementById(`edit-input-${id}`);
+            if (input) {
+                input.focus();
+                input.setSelectionRange(input.value.length, input.value.length);
+                input.onkeydown = function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        saveInlineEdit(id);
+                    }
+                };
+            }
+        }
+
+        function cancelInlineEdit(id, originalText) {
+            try {
+                isEditingMessageId = null;
+                const textEl = document.getElementById(`msg-text-${id}`);
+                if (textEl) {
+                    textEl.innerText = originalText;
+                }
+                loadMessages();
+            } catch (error) {
+                console.error('Error canceling edit:', error);
+                isEditingMessageId = null;
+                loadMessages();
+            }
+        }
+
+        function saveInlineEdit(id) {
+            const input = document.getElementById(`edit-input-${id}`);
+            if (!input) return;
+
+            const newText = input.value.trim();
+            let messages = JSON.parse(localStorage.getItem('chat_messages') || '[]');
+            let msg = messages.find(m => m.id == id);
+            if (!msg) return;
+
+            if (!newText && !msg.image) {
+                alert("لا يمكن تفريغ الرسالة بالكامل! يمكنك حذفها بدلاً من ذلك.");
+                return;
+            }
+
+            let index = messages.findIndex(m => m.id == id);
+            if (index > -1) {
+                isEditingMessageId = null;
+                messages[index].content = newText;
+                messages[index].isEdited = true;
+                localStorage.setItem('chat_messages', JSON.stringify(messages));
+                loadMessages();
+            }
+        }
+
+        function showDeleteModal(id, isMe) {
+            const existing = document.getElementById('chatDeleteModal');
+            if (existing) existing.remove();
+
+            let modalHtml = `
+            <div class="modal fade" id="chatDeleteModal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-sm">
+                    <div class="modal-content text-end" style="background-color: #162654; color: #fdf6e3; border: 1px solid #c9a84c;">
+                        <div class="modal-header border-bottom border-secondary">
+                            <h6 class="modal-title fw-bold text-warning" style="width:100%;">حذف الرسالة</h6>
+                        </div>
+                        <div class="modal-body text-center">
+                            هل تريد حذف هذه الرسالة؟
+                        </div>
+                        <div class="modal-footer border-top border-secondary justify-content-center">
+            `;
+            if (isMe) {
+                modalHtml += `
+                            <button type="button" class="btn btn-danger btn-sm px-3" onclick="deleteChatMessage(${id}, 'everyone')">حذف للجميع</button>
+                            <button type="button" class="btn btn-warning btn-sm px-3" onclick="deleteChatMessage(${id}, 'me')">حذف لدي</button>
+                `;
+            } else {
+                modalHtml += `
+                            <button type="button" class="btn btn-warning btn-sm px-3" onclick="deleteChatMessage(${id}, 'me')">حذف لدي</button>
+                `;
+            }
+            modalHtml += `
+                            <button type="button" class="btn btn-secondary btn-sm px-3" data-bs-dismiss="modal">إلغاء</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            `;
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+            const modal = new bootstrap.Modal(document.getElementById('chatDeleteModal'));
+            modal.show();
+        }
+
+        function deleteChatMessage(id, mode) {
+            const modalEl = document.getElementById('chatDeleteModal');
+            if (modalEl) {
+                const modal = bootstrap.Modal.getInstance(modalEl);
+                if (modal) modal.hide();
+            }
+
+            let messages = JSON.parse(localStorage.getItem('chat_messages') || '[]');
+            let index = messages.findIndex(m => m.id == id);
+            if (index > -1) {
+                if (mode === 'everyone') {
+                    messages[index].isDeleted = true;
+                    messages[index].content = '🚫 تم حذف هذه الرسالة';
+                    messages[index].image = null;
+                } else if (mode === 'me') {
+                    let curr = JSON.parse(localStorage.getItem('currentServant'));
+                    let user = curr.username;
+                    if (!messages[index].deletedFor) {
+                        messages[index].deletedFor = [];
+                    }
+                    if (!messages[index].deletedFor.includes(user)) {
+                        messages[index].deletedFor.push(user);
+                    }
+                }
+                localStorage.setItem('chat_messages', JSON.stringify(messages));
+                loadMessages();
+            }
+        }
+
+        function setReplyingMessage(id) {
+            let messages = JSON.parse(localStorage.getItem('chat_messages') || '[]');
+            let msg = messages.find(m => m.id == id);
+            if (!msg) return;
+            
+            replyingToMessage = msg;
+            
+            let previewEl = document.getElementById('chatReplyPreview');
+            if (!previewEl) {
+                const inputArea = document.getElementById('chatInputArea');
+                if (inputArea) {
+                    inputArea.insertAdjacentHTML('beforebegin', `
+                        <div id="chatReplyPreview" class="bg-light border p-2 d-none justify-content-between align-items-center rounded-top" style="font-size: 0.85rem; border-bottom: none !important;">
+                            <div class="d-flex align-items-center text-truncate" style="max-width: 80%;">
+                                <div class="border-start border-3 border-info ps-2 text-end">
+                                    <strong id="replyPreviewSender" class="text-info d-block" style="font-size: 0.75rem;"></strong>
+                                    <div id="replyPreviewText" class="text-muted text-truncate" style="font-size: 0.7rem;"></div>
+                                </div>
+                            </div>
+                            <button type="button" class="btn-close btn-sm ms-2" onclick="cancelReply()"></button>
+                        </div>
+                    `);
+                    previewEl = document.getElementById('chatReplyPreview');
+                }
+            }
+            
+            if (previewEl) {
+                let curr = JSON.parse(localStorage.getItem('currentServant'));
+                let servants = JSON.parse(localStorage.getItem('servants') || '[]');
+                let senderDisplayName = 'أبونا';
+                if (msg.senderType === 'servant') {
+                    let srv = servants.find(s => s.username === msg.sender);
+                    senderDisplayName = srv ? (srv.fullName || srv.username) : msg.sender;
+                    if (msg.sender === curr.username) {
+                        senderDisplayName = 'أنت';
+                    }
+                }
+                
+                document.getElementById('replyPreviewSender').innerText = senderDisplayName;
+                document.getElementById('replyPreviewText').innerText = msg.content || (msg.image ? '[صورة]' : '');
+                previewEl.classList.remove('d-none');
+                previewEl.classList.add('d-flex');
+            }
+            document.getElementById('chatInput').focus();
+        }
+
+        function cancelReply() {
+            replyingToMessage = null;
+            const previewEl = document.getElementById('chatReplyPreview');
+            if (previewEl) {
+                previewEl.classList.remove('d-flex');
+                previewEl.classList.add('d-none');
+            }
+        }
+
+        function shouldDeleteDeadlineAfterFriday(datetimeStr) {
+            if (!datetimeStr) return false;
+            const d = new Date(datetimeStr);
+            if (isNaN(d.getTime())) return false;
+            
+            const day = d.getDay();
+            const diff = (day - 6 + 7) % 7; // days since Saturday
+            const daysToNextSaturday = 7 - diff;
+            
+            const nextSaturday = new Date(d);
+            nextSaturday.setDate(d.getDate() + daysToNextSaturday);
+            nextSaturday.setHours(0, 0, 0, 0);
+            
+            return new Date() >= nextSaturday;
+        }
+
+        let editorCanvas = null;
+        let editorCtx = null;
+        let editorImage = new Image();
+        let editorHistory = [];
+        let editorActiveTool = 'select'; // 'select', 'brush', 'text', 'crop'
+        let editorIsDrawing = false;
+        let editorLastX = 0;
+        let editorLastY = 0;
+
+        let isDraggingCropBox = false;
+        let isResizingCropBox = false;
+        let activeResizeHandle = '';
+        let cropStartMouse = { x: 0, y: 0 };
+        let cropStartBox = { left: 0, top: 0, width: 0, height: 0 };
+
+        let activeTextDragElement = null;
+        let textDragStartMouse = { x: 0, y: 0 };
+        let textDragStartOffset = { left: 0, top: 0 };
+
+        function openImageEditor(dataUrl) {
+            let modalEl = document.getElementById('imageEditorModal');
+            if (!modalEl) {
+                createImageEditorModal();
+                modalEl = document.getElementById('imageEditorModal');
+            }
+            
+            editorCanvas = document.getElementById('editorCanvas');
+            editorCtx = editorCanvas.getContext('2d');
+            
+            editorImage.onload = function() {
+                const maxW = 800;
+                const maxH = 600;
+                let w = editorImage.width;
+                let h = editorImage.height;
+                if (w > maxW || h > maxH) {
+                    if (w / h > maxW / maxH) {
+                        h = Math.round(h * (maxW / w));
+                        w = maxW;
+                    } else {
+                        w = Math.round(w * (maxH / h));
+                        h = maxH;
+                    }
+                }
+                editorCanvas.width = w;
+                editorCanvas.height = h;
+                
+                editorHistory = [];
+                editorCtx.drawImage(editorImage, 0, 0, w, h);
+                saveEditorState();
+                
+                const modal = new bootstrap.Modal(modalEl);
+                modal.show();
+
+                setTimeout(() => {
+                    resizeEditorContainer();
+                    setEditorTool('select');
+                }, 300);
+            };
+            editorImage.src = dataUrl;
+        }
+
+        function resizeEditorContainer() {
+            const canvas = document.getElementById('editorCanvas');
+            const container = document.getElementById('editorContainer');
+            if (canvas && container) {
+                container.style.width = canvas.clientWidth + 'px';
+                container.style.height = canvas.clientHeight + 'px';
+            }
+        }
+
+        window.addEventListener('resize', resizeEditorContainer);
+
+        function createImageEditorModal() {
+            const modalHtml = `
+            <div class="modal fade" id="imageEditorModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                    <div class="modal-content text-end" style="background-color: #162654; color: #fdf6e3; border: 1px solid #c9a84c;">
+                        <div class="modal-header border-bottom border-secondary">
+                            <h5 class="modal-title fw-bold text-warning" style="width:100%;">تعديل الصورة قبل الإرسال</h5>
+                        </div>
+                        <div class="modal-body p-0 d-flex flex-column align-items-center bg-dark" style="min-height: 400px; position: relative;">
+                            <!-- Toolbar -->
+                            <div class="w-100 d-flex justify-content-center align-items-center gap-2 p-2 bg-secondary flex-wrap">
+                                <button class="btn btn-sm btn-primary" id="editorSelectBtn" onclick="setEditorTool('select')" title="مؤشر (افتراضي)"><i class="fas fa-mouse-pointer"></i></button>
+                                <button class="btn btn-sm btn-light" id="editorBrushBtn" onclick="setEditorTool('brush')" title="قلم الرسم"><i class="fas fa-pencil-alt"></i></button>
+                                <button class="btn btn-sm btn-light" id="editorTextBtn" onclick="setEditorTool('text')" title="إضافة نص"><i class="fas fa-font"></i></button>
+                                <button class="btn btn-sm btn-light" id="editorCropBtn" onclick="setEditorTool('crop')" title="تحديد القص"><i class="fas fa-crop-alt"></i></button>
+                                <button class="btn btn-sm btn-light" id="editorRotateBtn" onclick="rotateImageAction()" title="تدوير الصورة"><i class="fas fa-redo-alt"></i></button>
+                                <button class="btn btn-sm btn-success d-none" id="editorApplyCropBtn" onclick="applyCropAction()" title="تطبيق القص"><i class="fas fa-check"></i> تطبيق القص</button>
+                                <input type="color" id="editorColorPicker" value="#ff0000" class="form-control form-control-color form-control-sm border-0 p-0" style="width: 30px; height: 30px; cursor: pointer;" title="اختر اللون">
+                                <button class="btn btn-sm btn-warning" onclick="undoEditorState()" title="تراجع"><i class="fas fa-undo"></i></button>
+                                <button class="btn btn-sm btn-danger" onclick="resetEditorState()" title="إعادة تعيين"><i class="fas fa-sync-alt"></i></button>
+                            </div>
+                            
+                            <!-- Text input prompt -->
+                            <div id="editorTextInputContainer" class="p-2 w-100 bg-secondary d-none">
+                                <div class="input-group">
+                                    <input type="text" id="editorTextInput" class="form-control form-control-sm text-end" placeholder="اكتب النص هنا واضغط إضافة...">
+                                    <button class="btn btn-primary btn-sm" onclick="addTextToCanvas()">إضافة</button>
+                                </div>
+                            </div>
+
+                            <!-- Canvas / Editor Container -->
+                            <div class="my-3 d-flex justify-content-center align-items-center" style="max-width: 100%; width: 100%;">
+                                <div id="editorContainer" class="position-relative overflow-hidden" style="max-width: 100%; display: inline-block;">
+                                    <canvas id="editorCanvas" style="max-width: 100%; object-fit: contain; cursor: default; display: block;"></canvas>
+                                    <!-- Crop Box Overlay -->
+                                    <div id="editorCropBox" class="position-absolute d-none" style="border: 2px dashed #00ffff; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.6); cursor: move; box-sizing: border-box;">
+                                        <!-- Handles -->
+                                        <div class="crop-handle top-left" style="position: absolute; left: -6px; top: -6px; width: 14px; height: 14px; background-color: #00ffff; cursor: nwse-resize; border-radius: 50%;"></div>
+                                        <div class="crop-handle top-right" style="position: absolute; right: -6px; top: -6px; width: 14px; height: 14px; background-color: #00ffff; cursor: nesw-resize; border-radius: 50%;"></div>
+                                        <div class="crop-handle bottom-left" style="position: absolute; left: -6px; bottom: -6px; width: 14px; height: 14px; background-color: #00ffff; cursor: nesw-resize; border-radius: 50%;"></div>
+                                        <div class="crop-handle bottom-right" style="position: absolute; right: -6px; bottom: -6px; width: 14px; height: 14px; background-color: #00ffff; cursor: nwse-resize; border-radius: 50%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer border-top border-secondary justify-content-between">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                            <button type="button" class="btn btn-primary px-4" onclick="applyAndSendImage()">إرسال <i class="fas fa-paper-plane ms-1"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            `;
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+            
+            const canvas = document.getElementById('editorCanvas');
+            
+            function getMousePos(e) {
+                const rect = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return {
+                    x: ((clientX - rect.left) / rect.width) * canvas.width,
+                    y: ((clientY - rect.top) / rect.height) * canvas.height
+                };
+            }
+            
+            function startDraw(e) {
+                if (editorActiveTool !== 'brush') return;
+                const pos = getMousePos(e);
+                editorIsDrawing = true;
+                editorLastX = pos.x;
+                editorLastY = pos.y;
+                
+                editorCtx.beginPath();
+                editorCtx.arc(pos.x, pos.y, 2.5, 0, Math.PI * 2);
+                editorCtx.fillStyle = document.getElementById('editorColorPicker').value;
+                editorCtx.fill();
+            }
+            
+            function draw(e) {
+                if (!editorIsDrawing || editorActiveTool !== 'brush') return;
+                const pos = getMousePos(e);
+                
+                editorCtx.beginPath();
+                editorCtx.moveTo(editorLastX, editorLastY);
+                editorCtx.lineTo(pos.x, pos.y);
+                editorCtx.strokeStyle = document.getElementById('editorColorPicker').value;
+                editorCtx.lineWidth = 5;
+                editorCtx.lineCap = 'round';
+                editorCtx.lineJoin = 'round';
+                editorCtx.stroke();
+                
+                editorLastX = pos.x;
+                editorLastY = pos.y;
+            }
+            
+            function stopDraw(e) {
+                if (!editorIsDrawing) return;
+                editorIsDrawing = false;
+                if (editorActiveTool === 'brush') {
+                    saveEditorState();
+                }
+            }
+            
+            canvas.addEventListener('mousedown', startDraw);
+            canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('mouseup', stopDraw);
+            canvas.addEventListener('mouseleave', stopDraw);
+            
+            canvas.addEventListener('touchstart', function(e) {
+                e.preventDefault();
+                startDraw(e);
+            });
+            canvas.addEventListener('touchmove', function(e) {
+                e.preventDefault();
+                draw(e);
+            });
+            canvas.addEventListener('touchend', function(e) {
+                e.preventDefault();
+                stopDraw(e);
+            });
+
+            initCropBoxEvents();
+            
+            // Clear text overlays on close
+            document.getElementById('imageEditorModal').addEventListener('hidden.bs.modal', function () {
+                document.querySelectorAll('.canvas-text-overlay').forEach(el => el.remove());
+            });
+        }
+
+        function initCropBoxEvents() {
+            const cropBox = document.getElementById('editorCropBox');
+            const container = document.getElementById('editorContainer');
+            
+            function onStart(clientX, clientY, target) {
+                if (editorActiveTool !== 'crop') return;
+                
+                if (target.classList.contains('crop-handle')) {
+                    isResizingCropBox = true;
+                    activeResizeHandle = target.className.split(' ').find(c => c !== 'crop-handle');
+                } else {
+                    isDraggingCropBox = true;
+                }
+                
+                cropStartMouse = { x: clientX, y: clientY };
+                cropStartBox = {
+                    left: cropBox.offsetLeft,
+                    top: cropBox.offsetTop,
+                    width: cropBox.offsetWidth,
+                    height: cropBox.offsetHeight
+                };
+            }
+            
+            cropBox.addEventListener('mousedown', function(e) {
+                onStart(e.clientX, e.clientY, e.target);
+                e.preventDefault();
+            });
+            
+            cropBox.addEventListener('touchstart', function(e) {
+                const touch = e.touches[0];
+                onStart(touch.clientX, touch.clientY, e.target);
+                e.preventDefault();
+            });
+            
+            window.addEventListener('mousemove', function(e) {
+                if (isDraggingCropBox || isResizingCropBox) {
+                    handleCropDragMove(e);
+                } else if (activeTextDragElement) {
+                    handleTextDragMove(e.clientX, e.clientY);
+                    e.preventDefault();
+                }
+            });
+            
+            window.addEventListener('touchmove', function(e) {
+                if (isDraggingCropBox || isResizingCropBox) {
+                    handleCropDragMove(e);
+                } else if (activeTextDragElement) {
+                    const touch = e.touches[0];
+                    handleTextDragMove(touch.clientX, touch.clientY);
+                    e.preventDefault();
+                }
+            }, { passive: false });
+            
+            window.addEventListener('mouseup', function() {
+                handleCropDragEnd();
+                activeTextDragElement = null;
+            });
+            
+            window.addEventListener('touchend', function() {
+                handleCropDragEnd();
+                activeTextDragElement = null;
+            });
+        }
+
+        function handleCropDragMove(e) {
+            if (!isDraggingCropBox && !isResizingCropBox) return;
+            
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            
+            const dx = clientX - cropStartMouse.x;
+            const dy = clientY - cropStartMouse.y;
+            
+            const cropBox = document.getElementById('editorCropBox');
+            const container = document.getElementById('editorContainer');
+            const maxW = container.offsetWidth;
+            const maxH = container.offsetHeight;
+            
+            if (isDraggingCropBox) {
+                let newLeft = cropStartBox.left + dx;
+                let newTop = cropStartBox.top + dy;
+                
+                newLeft = Math.max(0, Math.min(newLeft, maxW - cropBox.offsetWidth));
+                newTop = Math.max(0, Math.min(newTop, maxH - cropBox.offsetHeight));
+                
+                cropBox.style.left = newLeft + 'px';
+                cropBox.style.top = newTop + 'px';
+            } else if (isResizingCropBox) {
+                let newLeft = cropStartBox.left;
+                let newTop = cropStartBox.top;
+                let newWidth = cropStartBox.width;
+                let newHeight = cropStartBox.height;
+                
+                const minSize = 40;
+                
+                if (activeResizeHandle.includes('left')) {
+                    const possibleWidth = cropStartBox.width - dx;
+                    if (possibleWidth > minSize) {
+                        newLeft = cropStartBox.left + dx;
+                        newWidth = possibleWidth;
+                    }
+                }
+                if (activeResizeHandle.includes('right')) {
+                    newWidth = Math.max(minSize, cropStartBox.width + dx);
+                }
+                if (activeResizeHandle.includes('top')) {
+                    const possibleHeight = cropStartBox.height - dy;
+                    if (possibleHeight > minSize) {
+                        newTop = cropStartBox.top + dy;
+                        newHeight = possibleHeight;
+                    }
+                }
+                if (activeResizeHandle.includes('bottom')) {
+                    newHeight = Math.max(minSize, cropStartBox.height + dy);
+                }
+                
+                if (newLeft < 0) {
+                    newWidth += newLeft;
+                    newLeft = 0;
+                }
+                if (newTop < 0) {
+                    newHeight += newTop;
+                    newTop = 0;
+                }
+                if (newLeft + newWidth > maxW) {
+                    newWidth = maxW - newLeft;
+                }
+                if (newTop + newHeight > maxH) {
+                    newHeight = maxH - newTop;
+                }
+                
+                cropBox.style.left = newLeft + 'px';
+                cropBox.style.top = newTop + 'px';
+                cropBox.style.width = newWidth + 'px';
+                cropBox.style.height = newHeight + 'px';
+            }
+            e.preventDefault();
+        }
+
+        function handleCropDragEnd() {
+            isDraggingCropBox = false;
+            isResizingCropBox = false;
+            activeResizeHandle = '';
+        }
+
+        function handleTextDragMove(clientX, clientY) {
+            if (!activeTextDragElement) return;
+            const dx = clientX - textDragStartMouse.x;
+            const dy = clientY - textDragStartMouse.y;
+            
+            const container = document.getElementById('editorContainer');
+            const maxW = container.offsetWidth;
+            const maxH = container.offsetHeight;
+            
+            let newLeft = textDragStartOffset.left + dx;
+            let newTop = textDragStartOffset.top + dy;
+            
+            newLeft = Math.max(0, Math.min(newLeft, maxW - activeTextDragElement.offsetWidth));
+            newTop = Math.max(0, Math.min(newTop, maxH - activeTextDragElement.offsetHeight));
+            
+            const leftPercent = (newLeft / maxW) * 100;
+            const topPercent = (newTop / maxH) * 100;
+            
+            activeTextDragElement.style.left = leftPercent + '%';
+            activeTextDragElement.style.top = topPercent + '%';
+        }
+
+        function onTextStart(clientX, clientY, element) {
+            activeTextDragElement = element;
+            textDragStartMouse = { x: clientX, y: clientY };
+            textDragStartOffset = {
+                left: element.offsetLeft,
+                top: element.offsetTop
+            };
+        }
+
+        function drawTextOverlaysToCanvas() {
+            const container = document.getElementById('editorContainer');
+            const canvas = document.getElementById('editorCanvas');
+            if (!container || !canvas) return;
+            
+            const scaleX = canvas.width / canvas.offsetWidth;
+            const scaleY = canvas.height / canvas.offsetHeight;
+            
+            const overlays = container.querySelectorAll('.canvas-text-overlay');
+            overlays.forEach(el => {
+                const textSpan = el.querySelector('.text-content');
+                if (!textSpan) return;
+                const text = textSpan.innerText.trim();
+                if (!text) return;
+                
+                const rect = el.getBoundingClientRect();
+                const containerRect = container.getBoundingClientRect();
+                
+                const relLeft = rect.left - containerRect.left;
+                const relTop = rect.top - containerRect.top;
+                
+                const x = relLeft * scaleX;
+                const y = relTop * scaleY;
+                
+                const color = el.style.color || '#ff0000';
+                const fontSize = parseFloat(window.getComputedStyle(el).fontSize) || 24;
+                const canvasFontSize = fontSize * scaleY;
+                
+                editorCtx.save();
+                editorCtx.font = `bold ${canvasFontSize}px 'Cairo', sans-serif`;
+                editorCtx.fillStyle = color;
+                editorCtx.textAlign = "left";
+                editorCtx.textBaseline = "top";
+                
+                // Black border around the text for high contrast readability
+                editorCtx.shadowColor = "black";
+                editorCtx.shadowBlur = 4 * scaleY;
+                editorCtx.lineWidth = 4 * scaleY;
+                editorCtx.strokeStyle = "black";
+                editorCtx.strokeText(text, x, y);
+                editorCtx.shadowBlur = 0;
+                
+                editorCtx.fillText(text, x, y);
+                editorCtx.restore();
+                
+                el.remove();
+            });
+            if (overlays.length > 0) {
+                saveEditorState();
+            }
+        }
+
+        function setEditorTool(tool) {
+            editorActiveTool = tool;
+            
+            const selectBtn = document.getElementById('editorSelectBtn');
+            const brushBtn = document.getElementById('editorBrushBtn');
+            const textBtn = document.getElementById('editorTextBtn');
+            const cropBtn = document.getElementById('editorCropBtn');
+            const rotateBtn = document.getElementById('editorRotateBtn');
+            const applyCropBtn = document.getElementById('editorApplyCropBtn');
+            const textInputContainer = document.getElementById('editorTextInputContainer');
+            const cropBox = document.getElementById('editorCropBox');
+            
+            selectBtn.classList.remove('btn-primary', 'btn-light');
+            brushBtn.classList.remove('btn-primary', 'btn-light');
+            textBtn.classList.remove('btn-primary', 'btn-light');
+            cropBtn.classList.remove('btn-primary', 'btn-light');
+            if (rotateBtn) rotateBtn.classList.remove('btn-primary', 'btn-light');
+            
+            selectBtn.classList.add(tool === 'select' ? 'btn-primary' : 'btn-light');
+            brushBtn.classList.add(tool === 'brush' ? 'btn-primary' : 'btn-light');
+            textBtn.classList.add(tool === 'text' ? 'btn-primary' : 'btn-light');
+            cropBtn.classList.add(tool === 'crop' ? 'btn-primary' : 'btn-light');
+            
+            if (tool === 'text') {
+                textInputContainer.classList.remove('d-none');
+                document.getElementById('editorTextInput').focus();
+            } else {
+                textInputContainer.classList.add('d-none');
+            }
+            
+            if (tool === 'crop') {
+                cropBox.style.left = '10%';
+                cropBox.style.top = '10%';
+                cropBox.style.width = '80%';
+                cropBox.style.height = '80%';
+                cropBox.classList.remove('d-none');
+                applyCropBtn.classList.remove('d-none');
+            } else {
+                if (cropBox) cropBox.classList.add('d-none');
+                if (applyCropBtn) applyCropBtn.classList.add('d-none');
+            }
+        }
+
+        function applyCropAction() {
+            drawTextOverlaysToCanvas();
+            
+            const canvas = document.getElementById('editorCanvas');
+            const cropBox = document.getElementById('editorCropBox');
+            if (!canvas || !cropBox) return;
+            
+            const scaleX = canvas.width / canvas.offsetWidth;
+            const scaleY = canvas.height / canvas.offsetHeight;
+            
+            const x = Math.round(cropBox.offsetLeft * scaleX);
+            const y = Math.round(cropBox.offsetTop * scaleY);
+            const w = Math.round(cropBox.offsetWidth * scaleX);
+            const h = Math.round(cropBox.offsetHeight * scaleY);
+            
+            if (w > 10 && h > 10) {
+                const tempCanvas = document.createElement('canvas');
+                tempCanvas.width = w;
+                tempCanvas.height = h;
+                const tempCtx = tempCanvas.getContext('2d');
+                tempCtx.drawImage(canvas, x, y, w, h, 0, 0, w, h);
+                
+                canvas.width = w;
+                canvas.height = h;
+                editorCtx.clearRect(0, 0, w, h);
+                editorCtx.drawImage(tempCanvas, 0, 0);
+                saveEditorState();
+                
+                setTimeout(resizeEditorContainer, 100);
+            }
+            setEditorTool('select');
+        }
+
+        function rotateImageAction() {
+            drawTextOverlaysToCanvas();
+            
+            const canvas = document.getElementById('editorCanvas');
+            if (!canvas) return;
+            
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = canvas.height;
+            tempCanvas.height = canvas.width;
+            const tempCtx = tempCanvas.getContext('2d');
+            
+            tempCtx.translate(tempCanvas.width / 2, tempCanvas.height / 2);
+            tempCtx.rotate(Math.PI / 2); // 90 degrees clockwise
+            tempCtx.drawImage(canvas, -canvas.width / 2, -canvas.height / 2);
+            
+            canvas.width = tempCanvas.width;
+            canvas.height = tempCanvas.height;
+            editorCtx.clearRect(0, 0, canvas.width, canvas.height);
+            editorCtx.drawImage(tempCanvas, 0, 0);
+            
+            saveEditorState();
+            
+            setTimeout(resizeEditorContainer, 100);
+        }
+
+        function saveEditorState() {
+            if (editorHistory.length >= 20) {
+                editorHistory.shift();
+            }
+            editorHistory.push(editorCanvas.toDataURL());
+        }
+
+        function restoreLastState() {
+            if (editorHistory.length > 0) {
+                const imgData = editorHistory[editorHistory.length - 1];
+                const tempImg = new Image();
+                tempImg.onload = function() {
+                    editorCtx.clearRect(0, 0, editorCanvas.width, editorCanvas.height);
+                    editorCtx.drawImage(tempImg, 0, 0);
+                };
+                tempImg.src = imgData;
+            }
+        }
+
+        function undoEditorState() {
+            document.querySelectorAll('.canvas-text-overlay').forEach(el => el.remove());
+            
+            if (editorHistory.length > 1) {
+                editorHistory.pop();
+                const prevState = editorHistory[editorHistory.length - 1];
+                const tempImg = new Image();
+                tempImg.onload = function() {
+                    editorCanvas.width = tempImg.width;
+                    editorCanvas.height = tempImg.height;
+                    editorCtx.clearRect(0, 0, editorCanvas.width, editorCanvas.height);
+                    editorCtx.drawImage(tempImg, 0, 0);
+                    setTimeout(resizeEditorContainer, 100);
+                };
+                tempImg.src = prevState;
+            } else {
+                alert("لا يمكن التراجع أكثر من ذلك!");
+            }
+        }
+
+        function resetEditorState() {
+            if (confirm("هل تريد إلغاء جميع التعديلات والبدء من جديد؟")) {
+                document.querySelectorAll('.canvas-text-overlay').forEach(el => el.remove());
+                
+                const maxW = 800;
+                const maxH = 600;
+                let w = editorImage.width;
+                let h = editorImage.height;
+                if (w > maxW || h > maxH) {
+                    if (w / h > maxW / maxH) {
+                        h = Math.round(h * (maxW / w));
+                        w = maxW;
+                    } else {
+                        w = Math.round(w * (maxH / h));
+                        h = maxH;
+                    }
+                }
+                editorCanvas.width = w;
+                editorCanvas.height = h;
+                
+                editorHistory = [];
+                editorCtx.drawImage(editorImage, 0, 0, w, h);
+                saveEditorState();
+                setTimeout(() => {
+                    resizeEditorContainer();
+                    setEditorTool('select');
+                }, 100);
+            }
+        }
+
+        function addTextToCanvas() {
+            const input = document.getElementById('editorTextInput');
+            const text = input.value.trim();
+            if (!text) return;
+            
+            const color = document.getElementById('editorColorPicker').value;
+            const container = document.getElementById('editorContainer');
+            
+            const overlay = document.createElement('div');
+            overlay.className = 'canvas-text-overlay';
+            overlay.style.cssText = `
+                position: absolute;
+                left: 50%;
+                top: 50%;
+                transform: translate(-50%, -50%);
+                cursor: move;
+                color: ${color};
+                font-family: 'Cairo', sans-serif;
+                font-size: 24px;
+                font-weight: bold;
+                user-select: none;
+                padding: 4px 8px;
+                border: 1px dashed rgba(255,255,255,0.5);
+                background: rgba(0,0,0,0.3);
+                border-radius: 4px;
+                white-space: nowrap;
+                z-index: 1000;
+                direction: rtl;
+                text-align: right;
+            `;
+            
+            overlay.innerHTML = `
+                <span class="text-content">${text}</span>
+                <span class="text-delete-btn" style="position: absolute; right: -8px; top: -8px; background: #dc3545; color: white; border-radius: 50%; width: 18px; height: 18px; font-size: 11px; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 1px solid white; z-index: 1010;" onclick="this.parentElement.remove()">✕</span>
+            `;
+            
+            container.appendChild(overlay);
+            
+            // Convert to percentages and remove transform to make dragging simple
+            setTimeout(() => {
+                const maxW = container.offsetWidth;
+                const maxH = container.offsetHeight;
+                if (maxW > 0 && maxH > 0) {
+                    const left = overlay.offsetLeft;
+                    const top = overlay.offsetTop;
+                    overlay.style.left = ((left / maxW) * 100) + '%';
+                    overlay.style.top = ((top / maxH) * 100) + '%';
+                    overlay.style.transform = 'none';
+                }
+            }, 50);
+            
+            // Add drag events
+            overlay.addEventListener('mousedown', function(e) {
+                if (e.target.classList.contains('text-delete-btn')) return;
+                onTextStart(e.clientX, e.clientY, overlay);
+                e.preventDefault();
+            });
+            overlay.addEventListener('touchstart', function(e) {
+                if (e.target.classList.contains('text-delete-btn')) return;
+                const touch = e.touches[0];
+                onTextStart(touch.clientX, touch.clientY, overlay);
+                e.preventDefault();
+            });
+            
+            input.value = '';
+        }
+
+        function applyAndSendImage() {
+            drawTextOverlaysToCanvas();
+            
+            const dataUrl = editorCanvas.toDataURL('image/jpeg', 0.85);
+            
+            const modalEl = document.getElementById('imageEditorModal');
+            if (modalEl) {
+                const modal = bootstrap.Modal.getInstance(modalEl);
+                if (modal) modal.hide();
+            }
+            
+            sendChatMessageWithImage(dataUrl);
+        }
+
+        function viewFullImage(src) {
+            document.getElementById('imagePreviewSrc').src = src;
+            const modal = new bootstrap.Modal(document.getElementById('imagePreviewModal'));
+            modal.show();
+        }
+
+        function formatArabicDateTime(value) {
+            if (!value) return '-';
+            const date = new Date(value);
+            if (isNaN(date.getTime())) return value;
+            return date.toLocaleString('ar-EG', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: true
+            });
+        }
+
+        function formatArabicDate(value) {
+            if (!value) return '-';
+            const date = new Date(value);
+            if (isNaN(date.getTime())) return value;
+            return date.toLocaleDateString('ar-EG', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+        }
+
+        function isServerMode() {
+            return window.location.protocol === 'http:' || window.location.protocol === 'https:';
+        }
+
+        function showFallbackWarningBanner(isFallback) {
+            let banner = document.getElementById('fallbackWarningBanner');
+            if (banner) {
+                if (isFallback) {
+                    banner.classList.remove('d-none');
+                } else {
+                    banner.classList.add('d-none');
+                }
+            }
+        }
+
+        async function syncFromServer() {
+            if (!isServerMode()) return;
+            try {
+                const res = await fetch('/api/sync?t=' + Date.now());
+                const data = await res.json();
+                
+                const isFallback = !!data.isFallback;
+                showFallbackWarningBanner(isFallback);
+
+                // Temporarily disable our override during initial sync to avoid loop
+                isBypassingCustomSetItem = true;
+                
+                const keys = ['priests', 'servants', 'waznat', 'priestServices', 'deadlines', 'chat_messages'];
+                
+                if (isFallback) {
+                    // Self-healing: upload local data to repopulate server state if local is richer
+                    for (let key of keys) {
+                        let localVal = null;
+                        try {
+                            localVal = JSON.parse(localStorage.getItem(key));
+                        } catch (e) {}
+                        
+                        let serverVal = data[key];
+                        let localIsRicher = false;
+                        
+                        if (localVal) {
+                            if (Array.isArray(localVal)) {
+                                const serverLen = Array.isArray(serverVal) ? serverVal.length : 0;
+                                if (serverLen === 0 && localVal.length > 0) {
+                                    localIsRicher = true;
+                                }
+                            } else if (typeof localVal === 'object') {
+                                const serverKeys = serverVal ? Object.keys(serverVal).length : 0;
+                                if (serverKeys === 0 && Object.keys(localVal).length > 0) {
+                                    localIsRicher = true;
+                                }
+                            }
+                        }
+                        
+                        if (localIsRicher) {
+                            console.log(`Self-healing: Uploading local '${key}' to fallback server...`);
+                            fetch('/api/sync', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ key, data: localVal })
+                            }).catch(err => console.error("Self-healing upload failed:", err));
+                        } else {
+                            if (serverVal !== undefined) {
+                                localStorage.setItem(key, JSON.stringify(serverVal));
+                            }
+                        }
+                    }
+                    healServantProfilePic();
+                } else {
+                    if (data.priests) localStorage.setItem('priests', JSON.stringify(data.priests));
+                    if (data.servants) localStorage.setItem('servants', JSON.stringify(data.servants));
+                    healServantProfilePic(); // Auto-heal if server overwrote the pic with null
+                    if (data.waznat) localStorage.setItem('waznat', JSON.stringify(data.waznat));
+                    if (data.priestServices) localStorage.setItem('priestServices', JSON.stringify(data.priestServices));
+                    if (data.deadlines) localStorage.setItem('deadlines', JSON.stringify(data.deadlines));
+                    if (data.chat_messages) localStorage.setItem('chat_messages', JSON.stringify(data.chat_messages));
+                }
+                
+                if (data._versions) localStorage.setItem('local_versions', JSON.stringify(data._versions));
+                
+                isBypassingCustomSetItem = false;
+
+                // Trigger UI updates to reflect newly synced data
+                if (data.priests) triggerUIUpdate('priests');
+                if (data.servants) triggerUIUpdate('servants');
+                if (data.waznat) triggerUIUpdate('waznat');
+                if (data.priestServices) triggerUIUpdate('priestServices');
+                if (data.deadlines) triggerUIUpdate('deadlines');
+                if (data.chat_messages) triggerUIUpdate('chat_messages');
+            } catch (e) {
+                console.error("Sync from server failed:", e);
+                isBypassingCustomSetItem = false;
+            }
+        }
+
+        function triggerUIUpdate(key) {
+            if (key === 'waznat' || key === 'deadlines') {
+                loadWaznat();
+                refreshNotifications();
+                if (key === 'deadlines') {
+                    checkNewDeadlineAlert();
+                }
+            }
+            if (key === 'servants') {
+                let curr = JSON.parse(localStorage.getItem('currentServant'));
+                if (curr) {
+                    let servantsList = JSON.parse(localStorage.getItem('servants') || '[]');
+                    let me = servantsList.find(s => s.username === curr.username);
+                    if (me) {
+                        document.getElementById('displayServantName').innerText = me.fullName || me.username;
+                        document.getElementById('displayOsraName').innerText = me.osra && me.osra !== 'عام' ? `أسرة: ${me.osra}` : 'خدمة عامة';
+                        setProfileImage(me.profilePic, me.username);
+                    } else {
+                        logout();
+                        alert("لقد تم حذف حسابك من قبل الكاهن!");
+                        return;
+                    }
+                }
+                loadWaznat();
+            }
+            if (key === 'chat_messages' || key === 'priests' || key === 'servants' || key === 'priestServices') {
+                refreshNotifications();
+                if (document.getElementById('messagesTab') && document.getElementById('messagesTab').classList.contains('active')) {
+                    populateChatRecipients();
+                    loadMessages();
+                }
+            }
+        }
+
+        let isSyncing = false;
+        async function syncWithServerRealtime(pusherData = null) {
+            if (!isServerMode() || isSyncing) return;
+            isSyncing = true;
+            try {
+                let curr = JSON.parse(localStorage.getItem('currentServant'));
+                if (curr) {
+                    let servantsList = JSON.parse(localStorage.getItem('servants') || '[]');
+                    let me = servantsList.find(s => s.username === curr.username);
+                    if (me) {
+                        let nowStr = new Date().toISOString();
+                        let lastActive = me.lastActive ? new Date(me.lastActive) : new Date(0);
+                        if (new Date() - lastActive > 60000) {
+                            me.lastActive = nowStr;
+                            localStorage.setItem('servants', JSON.stringify(servantsList));
+                        }
+                    }
+                }
+
+                let serverVersions;
+                if (pusherData && pusherData.versions) {
+                    serverVersions = pusherData.versions;
+                } else {
+                    const res = await fetch('/api/sync/versions?t=' + Date.now());
+                    serverVersions = await res.json();
+                }
+                
+                if (!serverVersions || typeof serverVersions !== 'object' || serverVersions.success === false) {
+                    console.warn("Realtime sync: server returned an error or rate limit.", serverVersions);
+                    return;
+                }
+
+                const isFallback = !!serverVersions.isFallback;
+                showFallbackWarningBanner(isFallback);
+                
+                let localVersions = {};
+                try {
+                    localVersions = JSON.parse(localStorage.getItem('local_versions')) || {};
+                } catch (e) {
+                    localVersions = {};
+                }
+                
+                const validKeys = ['priests', 'servants', 'waznat', 'priestServices', 'deadlines', 'chat_messages'];
+                let changedKeys = [];
+                for (let key of validKeys) {
+                    if (activeDeltaSyncs[key] > 0) continue;
+                    let serverVer = serverVersions[key] || 0;
+                    let localVer = localVersions[key] || 0;
+                    if (serverVer !== localVer) {
+                        changedKeys.push(key);
+                    }
+                }
+                
+                if (changedKeys.length > 0) {
+                    await Promise.all(changedKeys.map(async (key) => {
+                        try {
+                            const keyRes = await fetch(`/api/sync/key/${key}?t=` + Date.now());
+                            const keyData = await keyRes.json();
+                            if (keyData && keyData[key] !== undefined) {
+                                if (isFallback) {
+                                    let localVal = null;
+                                    try {
+                                        localVal = JSON.parse(localStorage.getItem(key));
+                                    } catch (e) {}
+                                    let serverVal = keyData[key];
+                                    let localIsRicher = false;
+                                    if (localVal) {
+                                        if (Array.isArray(localVal)) {
+                                            const serverLen = Array.isArray(serverVal) ? serverVal.length : 0;
+                                            if (serverLen === 0 && localVal.length > 0) localIsRicher = true;
+                                        } else if (typeof localVal === 'object') {
+                                            const serverKeys = serverVal ? Object.keys(serverVal).length : 0;
+                                            if (serverKeys === 0 && Object.keys(localVal).length > 0) localIsRicher = true;
+                                        }
+                                    }
+                                    if (localIsRicher) {
+                                        fetch('/api/sync', {
+                                            method: 'POST',
+                                            headers: { 'Content-Type': 'application/json' },
+                                            body: JSON.stringify({ key, data: localVal })
+                                        }).catch(err => console.error("Self-healing realtime upload failed:", err));
+                                        return;
+                                    }
+                                }
+
+                                isBypassingCustomSetItem = true;
+                                localStorage.setItem(key, JSON.stringify(keyData[key]));
+                                isBypassingCustomSetItem = false;
+                                
+                                localVersions[key] = serverVersions[key];
+                            }
+                        } catch (keyErr) {
+                            console.error(`Failed to fetch key ${key} from server:`, keyErr);
+                        }
+                    }));
+                    
+                    isBypassingCustomSetItem = true;
+                    localStorage.setItem('local_versions', JSON.stringify(localVersions));
+                    isBypassingCustomSetItem = false;
+                    
+                    healServantProfilePic(); // Auto-heal if realtime sync overwrote the pic with null
+                    
+                    changedKeys.forEach(triggerUIUpdate);
+                }
+            } catch (e) {
+                console.error("Realtime sync failed:", e);
+            } finally {
+                isSyncing = false;
+            }
+        }
+
+               let isBypassingCustomSetItem = false;
+        let activeDeltaSyncs = {};
+        const originalSetItem = localStorage.setItem;
+        function customSetItem(key, value) {
+            const keysToSync = ['priests', 'servants', 'waznat', 'priestServices', 'deadlines', 'chat_messages'];
+            if (!keysToSync.includes(key) || !isServerMode() || isBypassingCustomSetItem) {
+                originalSetItem.apply(this, arguments);
+                return Promise.resolve();
+            }
+
+            const prevValue = localStorage.getItem(key);
+            originalSetItem.apply(this, arguments);
+            
+            // تحديث الواجهة فوراً بالبيانات المحلية
+            triggerUIUpdate(key);
+
+            const prev = prevValue ? JSON.parse(prevValue) : (key === 'deadlines' ? {} : []);
+            const next = JSON.parse(value);
+
+            activeDeltaSyncs[key] = (activeDeltaSyncs[key] || 0) + 1;
+
+            return fetch('/api/sync/delta', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ key, prev, next })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success && data.merged) {
+                    isBypassingCustomSetItem = true;
+                    localStorage.setItem(key, JSON.stringify(data.merged));
+                    if (data.versions) {
+                        localStorage.setItem('local_versions', JSON.stringify(data.versions));
+                    }
+                    isBypassingCustomSetItem = false;
+                    // لا نقم باستدعاء triggerUIUpdate هنا مرة أخرى لتجنب الجليتش
+                    // الواجهة ستتحدث تلقائياً عبر Pusher إذا كان هناك تغيير من مستخدم آخر
+                }
+            })
+            .catch(err => console.error("Sync delta to server failed:", err))
+            .finally(() => {
+                activeDeltaSyncs[key] = Math.max(0, (activeDeltaSyncs[key] || 0) - 1);
+            });
+        }
+        localStorage.setItem = customSetItem;
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            if ('serviceWorker' in navigator && isServerMode()) {
+                let refreshing = false;
+                navigator.serviceWorker.addEventListener('controllerchange', () => {
+                    if (!refreshing) {
+                        refreshing = true;
+                        window.location.reload();
+                    }
+                });
+
+                navigator.serviceWorker.register('/sw.js')
+                    .then(reg => {
+                        console.log('Service Worker registered successfully!', reg);
+                        reg.update();
+                        setInterval(() => {
+                            reg.update();
+                        }, 5 * 60 * 1000);
+                    })
+                    .catch(err => console.error('Service Worker registration failed:', err));
+            }
+
+            // 1. Immediately enter dashboard if logged in, using cached data to prevent login flash
+            let curr = JSON.parse(localStorage.getItem('currentServant'));
+            if (curr) {
+                healServantProfilePic();
+                let servants = JSON.parse(localStorage.getItem('servants') || '[]');
+                let me = servants.find(s => s.username === curr.username);
+                if (me) {
+                    document.getElementById('displayServantName').innerText = me.fullName || me.username;
+                    document.getElementById('displayOsraName').innerText = me.osra && me.osra !== 'عام' ? `أسرة: ${me.osra}` : 'خدمة عامة';
+                    setProfileImage(me.profilePic, me.username);
+                    document.getElementById('authSection').classList.add('d-none');
+                    document.getElementById('dashboardSection').classList.remove('d-none');
+                    loadWaznat();
+                    refreshNotifications();
+                    checkNewDeadlineAlert();
+
+                    // Switch to the saved tab if exists
+                    let savedTab = localStorage.getItem('activeTabServant');
+                    if (savedTab && savedTab !== 'myWaznatTab') {
+                        let tabEl = document.querySelector(`li[onclick*="${savedTab}"]`);
+                        if (tabEl) {
+                            switchTab(savedTab, tabEl);
+                        }
+                    }
+                } else {
+                    logout();
+                    alert("لقد تم حذف حسابك من قبل الكاهن!");
+                }
+            }
+
+            // 2. Perform server sync in the background
+            if (isServerMode()) {
+                // Register real-time sync immediately
+                // Pusher will handle realtime updates; fallback polling every 60 seconds if needed
+                setInterval(syncWithServerRealtime, 20000);
+
+                // Run background initial sync asynchronously
+                syncFromServer().then(() => {
+                    let freshCurr = JSON.parse(localStorage.getItem('currentServant'));
+                    if (freshCurr) {
+                        let servants = JSON.parse(localStorage.getItem('servants') || '[]');
+                        let me = servants.find(s => s.username === freshCurr.username);
+                        if (me) {
+                            document.getElementById('displayServantName').innerText = me.fullName || me.username;
+                            document.getElementById('displayOsraName').innerText = me.osra && me.osra !== 'عام' ? `أسرة: ${me.osra}` : 'خدمة عامة';
+                            setProfileImage(me.profilePic, me.username);
+                            
+                            triggerUIUpdate('servants');
+                            triggerUIUpdate('waznat');
+                            triggerUIUpdate('deadlines');
+                            triggerUIUpdate('chat_messages');
+                        } else {
+                            logout();
+                            alert("لقد تم حذف حسابك من قبل الكاهن!");
+                        }
+                    }
+                }).catch(e => {
+                    console.error("Initial background sync failed:", e);
+                });
+            }
+
+            // Sidebar toggle logic
+            const sidebarToggleBtn = document.getElementById('sidebarToggleBtn');
+            const sidebar = document.getElementById('sidebar');
+            
+            let backdrop = document.querySelector('.sidebar-backdrop');
+            if (!backdrop) {
+                backdrop = document.createElement('div');
+                backdrop.className = 'sidebar-backdrop';
+                document.body.appendChild(backdrop);
+            }
+            
+            if (sidebarToggleBtn && sidebar) {
+                sidebarToggleBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (window.innerWidth <= 768) {
+                        sidebar.classList.toggle('show');
+                        backdrop.classList.toggle('show');
+                    } else {
+                        sidebar.classList.toggle('collapsed');
+                    }
+                });
+                
+                backdrop.addEventListener('click', () => {
+                    sidebar.classList.remove('show');
+                    backdrop.classList.remove('show');
+                });
+            }
+
+
+
+            // Native PWA Install Prompt handling
+            let deferredPrompt;
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPrompt = e;
+                const banner = document.getElementById('pwaInstallBanner');
+                if (banner) {
+                    banner.style.display = 'flex';
+                }
+            });
+
+            const btnInstall = document.getElementById('btnPwaInstall');
+            if (btnInstall) {
+                btnInstall.addEventListener('click', async () => {
+                    if (deferredPrompt) {
+                        deferredPrompt.prompt();
+                        const { outcome } = await deferredPrompt.userChoice;
+                        console.log(`User response to PWA prompt: ${outcome}`);
+                        deferredPrompt = null;
+                        const banner = document.getElementById('pwaInstallBanner');
+                        if (banner) banner.style.display = 'none';
+                    }
+                });
+            }
+        });
+    </script>
+    <script>
+
+        
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const footerHTML = `
+                <div class="footer-top-strip"></div>
+                <div class="footer-content">
+                    <div class="footer-logo">
+                        <img src="Untitled-1.png" alt="ON AIR">
+                    </div>
+                    <div class="footer-text">
+                        جميع الحقوق محفوظة &copy; أسرة الأنبا مكاريوس ON AIR
+                    </div>
+                </div>
+            `;
+            const authSection = document.getElementById('authSection');
+            if (authSection) {
+                const authFooter = document.createElement('footer');
+                authFooter.className = 'custom-footer auth-footer';
+                authFooter.innerHTML = footerHTML;
+                authSection.appendChild(authFooter);
+            }
+            const contentSection = document.getElementById('content');
+            if (contentSection) {
+                const dashboardFooter = document.createElement('footer');
+                dashboardFooter.className = 'custom-footer dashboard-footer';
+                dashboardFooter.innerHTML = footerHTML;
+                contentSection.appendChild(dashboardFooter);
+            }
+        });
+    </script>
+
+    <!-- Image Preview Modal -->
+    <div class="modal fade" id="imagePreviewModal" tabindex="-1" aria-hidden="true" style="z-index: 1060;">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content bg-transparent border-0">
+                <div class="modal-body text-center p-0 position-relative">
+                    <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Close" style="filter: invert(1);"></button>
+                    <img id="imagePreviewSrc" src="" class="img-fluid rounded shadow-lg" style="max-height: 90vh;">
+                </div>
+            </div>
+        </div>
+    </div>
+    
+<script src="/socket.io/socket.io.js"></script>
+<script src="socket-client.js"></script>
+
+</body>
+
+</html>
